@@ -105,195 +105,225 @@ export function HomeScreen({
 
   return (
     <div>
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start">
-      {/* ───────── 왼쪽: 시험 선택 + 과목 ───────── */}
-      <div className="min-w-0 space-y-6">
-        {/* 분류·시험 선택 */}
-        <section className={cx(tile, 'p-4 sm:p-5')}>
-          <div role="tablist" aria-label="시험 분류" className="grid grid-cols-3 gap-1 rounded-full bg-slate-100 p-1">
-            {EXAM_CATEGORIES.map((c) => (
-              <button
-                key={c.id}
-                type="button"
-                role="tab"
-                aria-selected={config.category === c.id}
-                onClick={() => onExamChange(examsInCategory(c.id)[0].exam_id)}
-                className={cx(
-                  'h-10 rounded-full text-sm font-black transition',
-                  config.category === c.id ? 'bg-white text-slate-900 shadow-[0_1px_3px_rgba(15,23,42,0.12)]' : 'text-slate-500 hover:text-slate-800',
-                )}
-              >
-                {c.name}
-              </button>
-            ))}
-          </div>
-          {exams.length > 1 && (
-            <div className="mt-3 flex flex-wrap gap-1.5">
-              {exams.map((c) => (
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start">
+        {/* ───────── 왼쪽: 시험 선택 + 과목 ───────── */}
+        <div className="min-w-0 space-y-6">
+          {/* 분류·시험 선택 */}
+          <section className={cx(tile, 'p-4 sm:p-5')}>
+            <div role="tablist" aria-label="시험 분류" className="grid grid-cols-3 gap-1 rounded-full bg-slate-100 p-1">
+              {EXAM_CATEGORIES.map((c) => (
                 <button
-                  key={c.exam_id}
+                  key={c.id}
                   type="button"
-                  onClick={() => onExamChange(c.exam_id)}
-                  aria-pressed={c.exam_id === examId}
+                  role="tab"
+                  aria-selected={config.category === c.id}
+                  onClick={() => onExamChange(examsInCategory(c.id)[0].exam_id)}
                   className={cx(
-                    'rounded-full px-3.5 py-1.5 text-xs font-bold transition',
-                    c.exam_id === examId ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200',
+                    'h-10 rounded-full text-sm font-black transition',
+                    config.category === c.id ? 'bg-white text-slate-900 shadow-[0_1px_3px_rgba(15,23,42,0.12)]' : 'text-slate-500 hover:text-slate-800',
                   )}
                 >
-                  {c.short_title ?? c.exam_title}
+                  {c.name}
                 </button>
               ))}
             </div>
-          )}
-        </section>
-
-        {/* 과목 타일 */}
-        <section>
-          <HomeHeading icon={<CalendarClock size={20} className="text-blue-600" />} right={config.edition && <span className="text-xs font-semibold text-slate-500">{config.edition}</span>}>
-            {config.exam_title}
-          </HomeHeading>
-          {config.notice && <p className="-mt-1 mb-3 text-xs leading-relaxed text-slate-500">{config.notice}</p>}
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-            {config.subjects.map((s) => (
-              <button
-                key={s.id}
-                type="button"
-                onClick={() => onSelect(s.id)}
-                className={cx(tile, 'group flex flex-col p-4 text-left transition hover:-translate-y-0.5 hover:shadow-[0_6px_16px_rgba(15,23,42,0.08)]')}
-              >
-                <span className={cx('flex h-9 w-9 items-center justify-center rounded-xl', ACCENT[s.accent ?? 'slate'])}>{iconFor(s.id)}</span>
-                <span className="mt-4 text-[11px] font-semibold text-slate-400">{s.period}</span>
-                <span className="text-[17px] font-black leading-snug text-slate-900">{subjectLabel(s)}</span>
-                <span className="mt-2 space-y-0.5 text-xs text-slate-500">
-                  {s.sub_modes ? (
-                    s.sub_modes.map((m) => (
-                      <span key={m.id} className="flex items-center gap-1 tabular-nums">
-                        <Clock size={11} className="shrink-0" />
-                        {m.id === 'sub1' ? '제1' : m.id === 'sub2' ? '제2' : m.id} {m.start_time}~{m.end_time}
-                      </span>
-                    ))
-                  ) : (
-                    <span className="flex items-center gap-1 tabular-nums">
-                      <Clock size={11} className="shrink-0" />
-                      {s.start_time} ~ {s.end_time}
-                    </span>
-                  )}
-                  <span className="flex items-center gap-1">
-                    <ListOrdered size={11} className="shrink-0" />
-                    {s.duration_min}분 · {s.total_questions}문항
-                  </span>
-                </span>
-              </button>
-            ))}
-          </div>
-        </section>
-
-        {/* 전체 시간표 */}
-        <section className={cx(tile, 'overflow-hidden')}>
-          <button type="button" onClick={() => setShowSchedule((v) => !v)} className="flex w-full items-center justify-between px-5 py-4 text-sm font-black text-slate-800">
-            전체 시간표
-            <span className="flex items-center gap-1 text-xs font-semibold text-slate-500">
-              {showSchedule ? '접기' : '펼치기'}
-              <ChevronDown size={16} className={cx('transition', showSchedule && 'rotate-180')} />
-            </span>
-          </button>
-          {showSchedule && (
-            <div className="overflow-x-auto px-5 pb-4">
-              <table className="w-full min-w-[480px] text-left text-xs">
-                <thead className="text-slate-400">
-                  <tr>
-                    <th className="py-2 font-semibold">구분</th>
-                    <th className="font-semibold">영역</th>
-                    <th className="font-semibold">시간</th>
-                    <th className="font-semibold">시간(분)</th>
-                    <th className="font-semibold">문항</th>
-                    <th className="font-semibold">입실</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {config.schedule_summary.map((r, i) => (
-                    <tr key={i} className={cx('border-t border-slate-100', r.type !== 'exam' && 'text-slate-400')}>
-                      <td className="py-2 font-semibold">{r.period}</td>
-                      <td>{r.name}</td>
-                      <td className="tabular-nums">{r.time}</td>
-                      <td className="tabular-nums">{r.duration}</td>
-                      <td className="tabular-nums">{r.questions ?? '-'}</td>
-                      <td>{r.entry_deadline}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </section>
-      </div>
-
-      {/* ───────── 오른쪽: 최근 기록 + 가이드 ───────── */}
-      <aside className="min-w-0 space-y-6">
-        <section>
-          <HomeHeading icon={<History size={20} className="text-orange-500" />}>최근 응시 기록</HomeHeading>
-          <div className={cx(tile, 'overflow-hidden')}>
-            {recent === null ? (
-              <div className="p-5 text-sm text-slate-400">불러오는 중…</div>
-            ) : recent.length === 0 ? (
-              <div className="p-5 text-sm text-slate-500">
-                아직 기록이 없어요.
-                <br />
-                과목을 골라 첫 모의고사를 시작해보세요.
-              </div>
-            ) : (
-              <ul>
-                {recent.map((r, i) => (
-                  <li key={r.id} className={cx(i > 0 && 'border-t border-slate-100')}>
-                    <button type="button" onClick={() => onOpenResult(r)} className="flex w-full items-center gap-3 px-5 py-3.5 text-left hover:bg-slate-50">
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate text-sm font-bold text-slate-900">{r.mockName ?? `${r.subjectName} 모의고사`}</span>
-                        <span className="block truncate text-xs text-slate-500">
-                          {r.subjectName} · {formatDateTime(r.createdAt).slice(0, 10)}
-                        </span>
-                      </span>
-                      <span className="shrink-0 text-right">
-                        <span className="block text-base font-black tabular-nums text-slate-900">{r.score !== null ? `${r.score}점` : `${r.totalQuestions - r.wrongQuestions.length}/${r.totalQuestions}`}</span>
-                        {r.sample && <span className="text-[10px] font-bold text-violet-600">예시</span>}
-                      </span>
-                    </button>
-                  </li>
+            {exams.length > 1 && (
+              <div className="mt-3 flex flex-wrap gap-1.5">
+                {exams.map((c) => (
+                  <button
+                    key={c.exam_id}
+                    type="button"
+                    onClick={() => onExamChange(c.exam_id)}
+                    aria-pressed={c.exam_id === examId}
+                    className={cx(
+                      'rounded-full px-3.5 py-1.5 text-xs font-bold transition',
+                      c.exam_id === examId ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200',
+                    )}
+                  >
+                    {c.short_title ?? c.exam_title}
+                  </button>
                 ))}
-              </ul>
+              </div>
             )}
-            <button type="button" onClick={onOpenHistory} className="flex w-full items-center justify-center gap-1 border-t border-slate-100 py-3 text-sm font-semibold text-slate-500 hover:bg-slate-50">
-              누적 기록 더보기 <ChevronRight size={15} />
+          </section>
+
+          {/* 과목 타일 */}
+          <section>
+            <HomeHeading
+              icon={<CalendarClock size={20} className="text-blue-600" />}
+              right={config.edition && <span className="text-xs font-semibold text-slate-500">{config.edition}</span>}
+            >
+              {config.exam_title}
+            </HomeHeading>
+            {config.notice && <p className="-mt-1 mb-3 text-xs leading-relaxed text-slate-500">{config.notice}</p>}
+            <div className="grid gap-2 sm:grid-cols-2 sm:gap-3">
+              {config.subjects.map((s) => (
+                <button
+                  key={s.id}
+                  type="button"
+                  onClick={() => onSelect(s.id)}
+                  className={cx(tile, 'group flex items-center gap-3 p-3 text-left transition hover:-translate-y-0.5 hover:shadow-[0_6px_16px_rgba(15,23,42,0.08)] sm:p-4')}
+                >
+                  <span className={cx('flex h-11 w-11 shrink-0 items-center justify-center rounded-xl', ACCENT[s.accent ?? 'slate'])}>{iconFor(s.id)}</span>
+                  <span className="min-w-0 flex-1">
+                    <span className="flex flex-wrap items-baseline gap-x-1.5">
+                      <span className="whitespace-nowrap text-[17px] font-black leading-snug text-slate-900">{subjectLabel(s)}</span>
+                      <span className="whitespace-nowrap text-[11px] font-semibold text-slate-400">{s.period}</span>
+                    </span>
+                    <span className="mt-0.5 block text-xs text-slate-500">
+                      {s.sub_modes ? (
+                        s.sub_modes.map((m) => (
+                          <span key={m.id} className="flex items-center gap-1 whitespace-nowrap tabular-nums">
+                            <Clock size={11} className="shrink-0" />
+                            {m.id === 'sub1' ? '제1' : m.id === 'sub2' ? '제2' : m.id} {m.start_time}~{m.end_time}
+                          </span>
+                        ))
+                      ) : (
+                        <span className="flex items-center gap-1 tabular-nums">
+                          <Clock size={11} className="shrink-0" />
+                          {s.start_time} ~ {s.end_time}
+                        </span>
+                      )}
+                      <span className="flex items-center gap-1">
+                        <ListOrdered size={11} className="shrink-0" />
+                        {s.duration_min}분 · {s.total_questions}문항
+                      </span>
+                    </span>
+                  </span>
+                  <ChevronRight size={18} className="shrink-0 text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-blue-600" />
+                </button>
+              ))}
+            </div>
+          </section>
+
+          {/* 전체 시간표 */}
+          <section className={cx(tile, 'overflow-hidden')}>
+            <button type="button" onClick={() => setShowSchedule((v) => !v)} className="flex w-full items-center justify-between px-5 py-4 text-sm font-black text-slate-800">
+              전체 시간표
+              <span className="flex items-center gap-1 text-xs font-semibold text-slate-500">
+                {showSchedule ? '접기' : '펼치기'}
+                <ChevronDown size={16} className={cx('transition', showSchedule && 'rotate-180')} />
+              </span>
             </button>
-          </div>
-        </section>
+            {showSchedule && (
+              <div className="overflow-x-auto px-5 pb-4">
+                <table className="w-full min-w-[480px] text-left text-xs">
+                  <thead className="text-slate-400">
+                    <tr>
+                      <th className="py-2 font-semibold">구분</th>
+                      <th className="font-semibold">영역</th>
+                      <th className="font-semibold">시간</th>
+                      <th className="font-semibold">시간(분)</th>
+                      <th className="font-semibold">문항</th>
+                      <th className="font-semibold">입실</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {config.schedule_summary.map((r, i) => (
+                      <tr key={i} className={cx('border-t border-slate-100', r.type !== 'exam' && 'text-slate-400')}>
+                        <td className="py-2 font-semibold">{r.period}</td>
+                        <td>{r.name}</td>
+                        <td className="tabular-nums">{r.time}</td>
+                        <td className="tabular-nums">{r.duration}</td>
+                        <td className="tabular-nums">{r.questions ?? '-'}</td>
+                        <td>{r.entry_deadline}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
+        </div>
 
-        <section>
-          <HomeHeading icon={<Compass size={20} className="text-emerald-600" />}>실모벅벅 가이드</HomeHeading>
-          <div className={cx(tile, 'grid grid-cols-2 gap-1 p-3')}>
-            {(
-              [
-                [<HelpCircle key="h" size={20} className="text-blue-600" />, '사용법', openTutorial],
-                [<BarChart3 key="b" size={20} className="text-violet-600" />, '오답 통계', onOpenHistory],
-                [<MessageSquareHeart key="m" size={20} className="text-rose-500" />, '의견 보내기', () => onFeedback('feedback')],
-                [<Mail key="i" size={20} className="text-sky-600" />, '문의하기', () => onFeedback('inquiry')],
-                [isDark ? <Sun key="s" size={20} className="text-amber-500" /> : <Moon key="d" size={20} className="text-slate-600" />, isDark ? '라이트 모드' : '다크 모드', () => setTheme(isDark ? 'light' : 'dark')],
-                [<Sparkles key="t" size={20} className="text-amber-500" />, '설정', onSettings],
-              ] as Array<[ReactNode, string, () => void]>
-            ).map(([icon, label, onClick]) => (
-              <button key={label} type="button" onClick={onClick} className="flex items-center gap-2.5 rounded-xl px-3 py-3 text-left text-sm font-semibold text-slate-700 hover:bg-slate-50">
-                {icon}
-                {label}
+        {/* ───────── 오른쪽: 최근 기록 + 가이드 ───────── */}
+        <aside className="min-w-0 space-y-6">
+          <section>
+            <HomeHeading icon={<History size={20} className="text-orange-500" />}>최근 응시 기록</HomeHeading>
+            <div className={cx(tile, 'overflow-hidden')}>
+              {recent === null ? (
+                <div className="p-5 text-sm text-slate-400">불러오는 중…</div>
+              ) : recent.length === 0 ? (
+                <div className="p-5 text-sm text-slate-500">
+                  아직 기록이 없어요.
+                  <br />
+                  과목을 골라 첫 모의고사를 시작해보세요.
+                  <button
+                    type="button"
+                    onClick={() => onSelect(config.subjects[0].id)}
+                    className="mt-3 flex h-10 w-full items-center justify-center gap-1 rounded-xl bg-slate-900 text-sm font-bold text-white"
+                  >
+                    {subjectLabel(config.subjects[0])} 시작하기 <ChevronRight size={15} />
+                  </button>
+                </div>
+              ) : (
+                <ul>
+                  {recent.map((r, i) => (
+                    <li key={r.id} className={cx(i > 0 && 'border-t border-slate-100')}>
+                      <button type="button" onClick={() => onOpenResult(r)} className="flex w-full items-center gap-3 px-5 py-3.5 text-left hover:bg-slate-50">
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-sm font-bold text-slate-900">{r.mockName ?? `${r.subjectName} 모의고사`}</span>
+                          <span className="block truncate text-xs text-slate-500">
+                            {r.subjectName} · {formatDateTime(r.createdAt).slice(0, 10)}
+                          </span>
+                        </span>
+                        <span className="shrink-0 text-right">
+                          <span className="block text-base font-black tabular-nums text-slate-900">
+                            {r.score !== null ? `${r.score}점` : `${r.totalQuestions - r.wrongQuestions.length}/${r.totalQuestions}`}
+                          </span>
+                          {r.sample && <span className="text-[10px] font-bold text-violet-600">예시</span>}
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <button
+                type="button"
+                onClick={onOpenHistory}
+                className="flex w-full items-center justify-center gap-1 border-t border-slate-100 py-3 text-sm font-semibold text-slate-500 hover:bg-slate-50"
+              >
+                누적 기록 더보기 <ChevronRight size={15} />
               </button>
-            ))}
-          </div>
-        </section>
+            </div>
+          </section>
 
-        <p className="flex items-start gap-1.5 px-1 text-xs leading-relaxed text-slate-500">
-          <Sparkles size={13} className="mt-0.5 shrink-0 text-amber-500" /> 국가고시 등 다른 시험도 계속 추가될 예정입니다.
-        </p>
-      </aside>
-    </div>
-    <SeoGuideSection />
+          <section>
+            <HomeHeading icon={<Compass size={20} className="text-emerald-600" />}>실모벅벅 가이드</HomeHeading>
+            <div className={cx(tile, 'grid grid-cols-2 gap-1 p-3')}>
+              {(
+                [
+                  [<HelpCircle key="h" size={20} className="text-blue-600" />, '사용법', openTutorial],
+                  [<BarChart3 key="b" size={20} className="text-violet-600" />, '오답 통계', onOpenHistory],
+                  [<MessageSquareHeart key="m" size={20} className="text-rose-500" />, '의견 보내기', () => onFeedback('feedback')],
+                  [<Mail key="i" size={20} className="text-sky-600" />, '문의하기', () => onFeedback('inquiry')],
+                  [
+                    isDark ? <Sun key="s" size={20} className="text-amber-500" /> : <Moon key="d" size={20} className="text-slate-600" />,
+                    isDark ? '라이트 모드' : '다크 모드',
+                    () => setTheme(isDark ? 'light' : 'dark'),
+                  ],
+                  [<Sparkles key="t" size={20} className="text-amber-500" />, '설정', onSettings],
+                ] as Array<[ReactNode, string, () => void]>
+              ).map(([icon, label, onClick]) => (
+                <button
+                  key={label}
+                  type="button"
+                  onClick={onClick}
+                  className="flex items-center gap-2.5 rounded-xl px-3 py-3 text-left text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                >
+                  {icon}
+                  {label}
+                </button>
+              ))}
+            </div>
+          </section>
+
+          <p className="flex items-start gap-1.5 px-1 text-xs leading-relaxed text-slate-500">
+            <Sparkles size={13} className="mt-0.5 shrink-0 text-amber-500" /> 국가고시 등 다른 시험도 계속 추가될 예정입니다.
+          </p>
+        </aside>
+      </div>
+      <SeoGuideSection />
     </div>
   );
 }

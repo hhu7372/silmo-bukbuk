@@ -40,7 +40,7 @@ export function QuestionGrid({
   disabled?: boolean;
 }) {
   return (
-    <div className="grid grid-cols-9 gap-1 sm:grid-cols-10 sm:gap-1.5">
+    <div className="grid grid-cols-9 gap-1 sm:grid-cols-10 sm:gap-1.5 lg:h-full lg:auto-rows-fr lg:content-start">
       {Array.from({ length: total }, (_, i) => i + 1).map((q) => {
         const st = statusOf(q);
         return (
@@ -49,7 +49,10 @@ export function QuestionGrid({
             type="button"
             disabled={disabled}
             onClick={() => onSelect(q)}
-            className={cx('h-8 rounded-md text-xs sm:h-9 md:h-11 md:text-sm [@media(min-width:1024px)_and_(max-height:760px)]:h-9 font-bold tabular-nums transition disabled:cursor-not-allowed disabled:opacity-50', STATUS_CLS[st])}
+            className={cx(
+              'h-8 rounded-md text-xs sm:h-9 md:h-11 md:text-sm lg:h-auto lg:min-h-[2.75rem] lg:max-h-16 lg:text-base [@media(min-width:1024px)_and_(max-height:760px)]:min-h-9 font-bold tabular-nums transition disabled:cursor-not-allowed disabled:opacity-50',
+              STATUS_CLS[st],
+            )}
             aria-label={`${q}번 문항 (${STATUS_LABEL[st]})`}
           >
             {q}

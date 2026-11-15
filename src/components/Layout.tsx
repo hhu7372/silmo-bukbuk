@@ -7,7 +7,28 @@ import { cx } from './ui';
 
 export type NavTab = 'home' | 'history' | 'account';
 
-function Header({ onBack, onAccount }: { onBack?: () => void; onAccount?: () => void }) {
+const NAV_ITEMS: Array<{
+  id: NavTab;
+  label: string;
+  short: string;
+  icon: ReactNode;
+}> = [
+  { id: 'home', label: '타이머 홈', short: '홈', icon: <Timer size={20} /> },
+  {
+    id: 'history',
+    label: '누적 기록 및 오답 통계',
+    short: '누적 기록',
+    icon: <BarChart3 size={20} />,
+  },
+  {
+    id: 'account',
+    label: '내 계정 · 설정',
+    short: '내 계정',
+    icon: <UserRound size={20} />,
+  },
+];
+
+function Header({ onBack, onAccount, tab, onTab, showNav }: { onBack?: () => void; onAccount?: () => void; tab: NavTab; onTab: (t: NavTab) => void; showNav: boolean }) {
   const { isPro, user, isDark, setTheme, authEnabled, openLogin } = useApp();
   return (
     <header className="sticky top-0 z-30 border-b border-slate-100 bg-white/90 backdrop-blur">
@@ -30,33 +51,60 @@ function Header({ onBack, onAccount }: { onBack?: () => void; onAccount?: () => 
             <div className="truncate text-[11px] text-slate-500">모의고사 타이머{user ? ` · ${user.name}님` : ''}</div>
           </div>
         </div>
+        {showNav && (
+          <nav className="hidden items-center gap-1 lg:flex" aria-label="주요 메뉴">
+            {NAV_ITEMS.map((it) => (
+              <button
+                key={it.id}
+                type="button"
+                onClick={() => onTab(it.id)}
+                aria-current={tab === it.id ? 'page' : undefined}
+                className={cx(
+                  'rounded-full px-4 py-2 text-sm font-bold transition',
+                  tab === it.id ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900',
+                )}
+              >
+                {it.label}
+              </button>
+            ))}
+          </nav>
+        )}
         <div className="flex shrink-0 items-center gap-2">
-        <button
-          type="button"
-          onClick={() => setTheme(isDark ? 'light' : 'dark')}
-          className="flex h-9 w-9 items-center justify-center rounded-full text-slate-600 hover:bg-slate-100"
-          aria-label={isDark ? '라이트 모드로' : '다크 모드로'}
-          title={isDark ? '라이트 모드로' : '다크 모드로'}
-        >
-          {isDark ? <Sun size={18} /> : <Moon size={18} />}
-        </button>
-        {SITE.betaFree ? (
-          <span className="hidden shrink-0 rounded-full border border-emerald-300 bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-700 sm:inline" title="베타 기간에는 모든 기능을 무료로 쓸 수 있습니다">
-            BETA · 전 기능 무료
-          </span>
-        ) : isPro ? (
-          <span className="shrink-0 rounded-full border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-black text-amber-700">PRO</span>
-        ) : null}
-        {authEnabled &&
-          (user ? (
-            <button type="button" onClick={onAccount} className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-slate-900 text-sm font-black text-white" aria-label="내 계정" title={user.name}>
-              {user.avatarUrl ? <img src={user.avatarUrl} alt="" className="h-full w-full object-cover" referrerPolicy="no-referrer" /> : user.name.slice(0, 1)}
-            </button>
-          ) : (
-            <button type="button" onClick={openLogin} className="shrink-0 rounded-full bg-slate-900 px-3.5 py-1.5 text-xs font-bold text-white">
-              로그인
-            </button>
-          ))}
+          <button
+            type="button"
+            onClick={() => setTheme(isDark ? 'light' : 'dark')}
+            className="flex h-9 w-9 items-center justify-center rounded-full text-slate-600 hover:bg-slate-100"
+            aria-label={isDark ? '라이트 모드로' : '다크 모드로'}
+            title={isDark ? '라이트 모드로' : '다크 모드로'}
+          >
+            {isDark ? <Sun size={18} /> : <Moon size={18} />}
+          </button>
+          {SITE.betaFree ? (
+            <span
+              className="hidden shrink-0 rounded-full border border-emerald-300 bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-700 sm:inline"
+              title="베타 기간에는 모든 기능을 무료로 쓸 수 있습니다"
+            >
+              BETA · 전 기능 무료
+            </span>
+          ) : isPro ? (
+            <span className="shrink-0 rounded-full border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-black text-amber-700">PRO</span>
+          ) : null}
+          {authEnabled &&
+            (user ? (
+              <button
+                type="button"
+                onClick={onAccount}
+                className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-slate-900 text-sm font-black text-white"
+                aria-label="내 계정"
+                title={user.name}
+              >
+                {user.avatarUrl ? <img src={user.avatarUrl} alt="" className="h-full w-full object-cover" referrerPolicy="no-referrer" /> : user.name.slice(0, 1)}
+              </button>
+            ) : (
+              <button type="button" onClick={openLogin} className="shrink-0 rounded-full bg-slate-900 px-3.5 py-1.5 text-xs font-bold text-white">
+                로그인
+              </button>
+            ))}
         </div>
       </div>
     </header>
@@ -64,15 +112,10 @@ function Header({ onBack, onAccount }: { onBack?: () => void; onAccount?: () => 
 }
 
 function BottomNav({ tab, onTab }: { tab: NavTab; onTab: (t: NavTab) => void }) {
-  const items: Array<{ id: NavTab; label: string; icon: ReactNode }> = [
-    { id: 'home', label: '타이머 홈', icon: <Timer size={20} /> },
-    { id: 'history', label: '누적 기록 및 오답 통계', icon: <BarChart3 size={20} /> },
-    { id: 'account', label: '내 계정 · 설정', icon: <UserRound size={20} /> },
-  ];
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)]">
+    <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)] lg:hidden">
       <div className="mx-auto grid h-16 max-w-3xl grid-cols-3">
-        {items.map((it) => (
+        {NAV_ITEMS.map((it) => (
           <button
             key={it.id}
             type="button"
@@ -121,12 +164,12 @@ export function Layout({
   const showSideAds = showAds && (placeholders || adReady(ADS.slots.left) || adReady(ADS.slots.right));
   const showMobileAd = showAds && (placeholders || adReady(ADS.slots.mobile));
   // 하단 여백: 네비(64px) + 모바일 띠 배너(50px)
-  const bottomPad = cx(immersive ? 'pb-3' : showNav ? 'pb-20' : 'pb-6', showMobileAd && (showNav ? 'max-lg:pb-[136px]' : 'max-lg:pb-[72px]'));
+  const bottomPad = cx(immersive ? 'pb-3' : showNav ? 'pb-20 lg:pb-8' : 'pb-6', showMobileAd && (showNav ? 'max-lg:pb-[136px]' : 'max-lg:pb-[72px]'));
 
   return (
     <div className={cx('app-root min-h-screen', immersive && isPro ? 'bg-slate-950' : 'bg-slate-100')}>
       {/* 시험 화면은 시계와 풀이 버튼만 보이도록 상단 바를 숨김 */}
-      {!immersive && <Header onBack={onBack} onAccount={() => onTab('account')} />}
+      {!immersive && <Header onBack={onBack} onAccount={() => onTab('account')} tab={tab} onTab={onTab} showNav={showNav} />}
       <div className="mx-auto flex w-full max-w-[1440px] justify-center gap-6 lg:px-4">
         {showSideAds && (
           <aside className="hidden w-[160px] shrink-0 pt-6 lg:block xl:w-[300px]">
@@ -135,11 +178,20 @@ export function Layout({
             </div>
           </aside>
         )}
-        <main className={cx('mx-auto w-full min-w-0 px-4', immersive ? 'pt-3' : 'pt-4 sm:pt-6', immersive ? 'max-w-3xl lg:max-w-6xl' : wide && !showSideAds ? 'max-w-3xl lg:max-w-5xl' : 'max-w-3xl', bottomPad)}>
+        <main
+          className={cx(
+            'mx-auto w-full min-w-0 px-4',
+            immersive ? 'pt-3' : 'pt-4 sm:pt-6',
+            immersive ? 'max-w-3xl lg:max-w-6xl' : wide && !showSideAds ? 'max-w-3xl lg:max-w-5xl' : 'max-w-3xl',
+            bottomPad,
+          )}
+        >
           {children}
           {showNav && (
             <footer className="mt-10 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[11px] text-slate-400">
-              <span>© {new Date().getFullYear()} {SITE.name}</span>
+              <span>
+                © {new Date().getFullYear()} {SITE.name}
+              </span>
               <a href="./privacy.html" className="underline-offset-2 hover:text-slate-600 hover:underline">
                 개인정보 처리방침
               </a>

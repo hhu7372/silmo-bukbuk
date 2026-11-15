@@ -2,7 +2,7 @@ import { ArrowDownUp, BarChart3, ChevronRight, FolderKanban, History, Pencil, Tr
 import { useEffect, useMemo, useState } from 'react';
 import { Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { confirmAsync } from '../components/ConfirmHost';
-import { Card, SectionTitle, Stat, cx } from '../components/ui';
+import { Card, SectionTitle, Segmented, Stat, cx } from '../components/ui';
 import { useApp } from '../context/AppContext';
 import { getExamConfig, getSubject, subjectLabel } from '../data/examConfigData';
 import { GroupEditor } from '../components/GroupEditor';
@@ -13,12 +13,19 @@ import { buildQuestionLogs, summarize } from '../lib/stats';
 import { formatDateTime, msToKorean } from '../lib/time';
 import type { ExamResult } from '../types';
 
+const TREND_LABEL = {
+  score: '점수',
+  avgSec: '문항당 평균(초)',
+  wrong: '오답 수',
+} as const;
+
 export function HistoryScreen({ examId, onOpen }: { examId: string; onOpen: (r: ExamResult) => void }) {
   const { repository, user, openLogin, authEnabled } = useApp();
   const [results, setResults] = useState<ExamResult[] | null>(null);
   const config = getExamConfig(examId);
   const [subjectId, setSubjectId] = useState<string>(config.subjects[0]?.id ?? '');
   const [query, setQuery] = useState('');
+  const [trendMetric, setTrendMetric] = useState<'score' | 'avgSec' | 'wrong'>('score');
 
   useEffect(() => {
     let alive = true;
@@ -30,7 +37,11 @@ export function HistoryScreen({ examId, onOpen }: { examId: string; onOpen: (r: 
 
   /** 현재 시험 데이터 + 개편으로 빠진 과목이라도 기록이 남아 있으면 목록에 유지 */
   const subjectTabs = useMemo(() => {
-    const tabs: Array<{ id: string; label: string; legacy: boolean }> = config.subjects.map((s) => ({ id: s.id, label: subjectLabel(s), legacy: false }));
+    const tabs: Array<{ id: string; label: string; legacy: boolean }> = config.subjects.map((s) => ({
+      id: s.id,
+      label: subjectLabel(s),
+      legacy: false,
+    }));
     for (const r of results ?? []) {
       if (r.examId === examId && !tabs.some((t) => t.id === r.subjectId)) tabs.push({ id: r.subjectId, label: r.subjectName, legacy: true });
     }
@@ -42,10 +53,7 @@ export function HistoryScreen({ examId, onOpen }: { examId: string; onOpen: (r: 
   }, [subjectTabs, subjectId]);
 
   const subject = getSubject(examId, subjectId);
-  const subjectResults = useMemo(
-    () => (results ?? []).filter((r) => r.examId === examId && r.subjectId === subjectId),
-    [results, examId, subjectId],
-  );
+  const subjectResults = useMemo(() => (results ?? []).filter((r) => r.examId === examId && r.subjectId === subjectId), [results, examId, subjectId]);
 
   // 보기 방식: 기본은 최신순/오래된순, 추가 옵션으로 사용자 정의 묶음
   const [view, setViewState] = useState<HistoryView>(() => loadPref('history-view', DEFAULT_VIEW));
@@ -86,7 +94,12 @@ export function HistoryScreen({ examId, onOpen }: { examId: string; onOpen: (r: 
       let wrong = 0;
       for (const r of filtered) wrong += r.wrongQuestions.filter((q) => q >= sec.q_start && q <= sec.q_end).length;
       const totalQs = size * filtered.length;
-      return { name: sec.name, rate: totalQs ? +((wrong / totalQs) * 100).toFixed(1) : 0, wrong, totalQs };
+      return {
+        name: sec.name,
+        rate: totalQs ? +((wrong / totalQs) * 100).toFixed(1) : 0,
+        wrong,
+        totalQs,
+      };
     });
   }, [subject, filtered]);
 
@@ -103,7 +116,13 @@ export function HistoryScreen({ examId, onOpen }: { examId: string; onOpen: (r: 
   const avgSecs = trend.filter((t) => t.avgSec !== null).map((t) => t.avgSec as number);
 
   const remove = async (id: string) => {
-    if (!(await confirmAsync('이 기록을 삭제할까요?', { confirmLabel: '삭제', danger: true }))) return;
+    if (
+      !(await confirmAsync('이 기록을 삭제할까요?', {
+        confirmLabel: '삭제',
+        danger: true,
+      }))
+    )
+      return;
     await repository.remove(id);
     setResults(await repository.list());
   };
@@ -128,7 +147,12 @@ export function HistoryScreen({ examId, onOpen }: { examId: string; onOpen: (r: 
   );
   const sections: Array<{ id: string; items: ExamResult[] }> =
     view.grouped && activeGroup === 'all'
-      ? [...view.groups.map((g) => g.id), UNGROUPED].map((id) => ({ id, items: listed.filter((r) => groupOf(r, view.groups) === id) })).filter((x) => x.items.length > 0)
+      ? [...view.groups.map((g) => g.id), UNGROUPED]
+          .map((id) => ({
+            id,
+            items: listed.filter((r) => groupOf(r, view.groups) === id),
+          }))
+          .filter((x) => x.items.length > 0)
       : [{ id: 'flat', items: listed }];
 
   const countBySubject = (sid: string) => (results ?? []).filter((r) => r.examId === examId && r.subjectId === sid).length;
@@ -174,7 +198,7 @@ export function HistoryScreen({ examId, onOpen }: { examId: string; onOpen: (r: 
         </div>
       )}
 
-      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
+      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [mask-image:linear-gradient(to_right,black_calc(100%-32px),transparent)] [scrollbar-width:none]">
         {subjectTabs.map((s) => (
           <button
             key={s.id}
@@ -213,13 +237,17 @@ export function HistoryScreen({ examId, onOpen }: { examId: string; onOpen: (r: 
           <FolderKanban size={14} /> 묶어서 보기 {view.grouped ? 'ON' : 'OFF'}
         </button>
         {view.grouped && (
-          <button type="button" onClick={() => setEditingGroups(true)} className="flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-bold text-slate-600 hover:bg-slate-200/60">
+          <button
+            type="button"
+            onClick={() => setEditingGroups(true)}
+            className="flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-bold text-slate-600 hover:bg-slate-200/60"
+          >
             <Pencil size={13} /> 묶음 설계
           </button>
         )}
       </div>
       {view.grouped && (
-        <div className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1">
+        <div className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1 [mask-image:linear-gradient(to_right,black_calc(100%-32px),transparent)] [scrollbar-width:none]">
           {['all', ...view.groups.map((g) => g.id), UNGROUPED].map((id) => {
             const count = id === 'all' ? subjectResults.length : groupCount(id);
             if (id === UNGROUPED && count === 0) return null;
@@ -295,27 +323,61 @@ export function HistoryScreen({ examId, onOpen }: { examId: string; onOpen: (r: 
 
           {trend.length >= 1 && (
             <Card>
-              <SectionTitle icon={<TrendingUp size={18} />}>점수 · 시간 추이</SectionTitle>
-              <div className="h-56">
+              <SectionTitle
+                icon={<TrendingUp size={18} />}
+                right={
+                  <Segmented
+                    size="sm"
+                    value={trendMetric}
+                    onChange={setTrendMetric}
+                    options={[
+                      { value: 'score', label: '점수' },
+                      { value: 'avgSec', label: '문항당 시간' },
+                      { value: 'wrong', label: '오답' },
+                    ]}
+                  />
+                }
+              >
+                회차별 추이
+              </SectionTitle>
+              <div className="h-52">
                 <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={trend} margin={{ left: -16, right: 8, top: 8, bottom: 4 }}>
+                  <LineChart data={trend} margin={{ left: -16, right: 12, top: 8, bottom: 4 }}>
                     <CartesianGrid strokeDasharray="3 3" vertical={false} />
                     <XAxis dataKey="idx" tick={{ fontSize: 11 }} />
-                    <YAxis yAxisId="l" tick={{ fontSize: 11 }} />
-                    <YAxis yAxisId="r" orientation="right" tick={{ fontSize: 11 }} />
-                    <Tooltip labelFormatter={(_l, p) => (p?.[0]?.payload as { date?: string } | undefined)?.date ?? ''} />
-                    <Line yAxisId="l" type="monotone" dataKey="score" name="점수" stroke="#2563eb" strokeWidth={2} connectNulls dot />
-                    <Line yAxisId="r" type="monotone" dataKey="avgSec" name="문항당 평균(초)" stroke="#f97316" strokeWidth={2} connectNulls dot />
-                    <Line yAxisId="r" type="monotone" dataKey="wrong" name="오답 수" stroke="#ef4444" strokeDasharray="4 3" strokeWidth={1.5} dot />
+                    <YAxis tick={{ fontSize: 11 }} allowDecimals={trendMetric === 'avgSec'} domain={trendMetric === 'score' ? [0, 100] : [0, 'auto']} />
+                    <Tooltip
+                      labelFormatter={(_l, p) => (p?.[0]?.payload as { date?: string } | undefined)?.date ?? ''}
+                      formatter={(v: number) => [trendMetric === 'score' ? `${v}점` : trendMetric === 'avgSec' ? `${v}초` : `${v}개`, TREND_LABEL[trendMetric]]}
+                    />
+                    <Line
+                      type="monotone"
+                      dataKey={trendMetric}
+                      name={TREND_LABEL[trendMetric]}
+                      stroke={trendMetric === 'score' ? '#2563eb' : trendMetric === 'avgSec' ? '#f97316' : '#ef4444'}
+                      strokeWidth={2.5}
+                      connectNulls
+                      dot={{ r: 3 }}
+                      activeDot={{ r: 5 }}
+                    />
                   </LineChart>
                 </ResponsiveContainer>
               </div>
-              <p className="text-[11px] text-slate-500">파란선: 점수(좌축) · 주황선: 문항당 평균 시간 / 빨간 점선: 오답 수(우축)</p>
+              <p className="text-[11px] text-slate-500">
+                {trendMetric === 'score'
+                  ? '입력한 총점의 변화예요.'
+                  : trendMetric === 'avgSec'
+                    ? 'EXP 모드로 푼 회차의 문항당 평균 풀이 시간(초)이에요. 낮아질수록 빨라진 거예요.'
+                    : '회차별 오답 개수예요.'}
+              </p>
             </Card>
           )}
 
           <Card>
-            <SectionTitle>응시 기록{activeGroup !== 'all' && <span className="ml-1 text-sm font-semibold text-amber-700">· {groupNames.get(activeGroup)}</span>}</SectionTitle>
+            <SectionTitle>
+              응시 기록
+              {activeGroup !== 'all' && <span className="ml-1 text-sm font-semibold text-amber-700">· {groupNames.get(activeGroup)}</span>}
+            </SectionTitle>
             <input
               id="history-search"
               value={query}
@@ -340,27 +402,30 @@ export function HistoryScreen({ examId, onOpen }: { examId: string; onOpen: (r: 
                   )}
                   <ul className="divide-y">
                     {sec.items.map((r) => (
-                    <li key={r.id} className="flex items-center gap-2 py-2">
-                      <button type="button" onClick={() => onOpen(r)} className="flex min-w-0 flex-1 items-center justify-between gap-2 text-left">
-                        <div className="min-w-0">
-                          <div className="truncate text-sm font-bold text-slate-800">
-                            {r.mockName ? <span className="mr-1 text-blue-700">{r.mockName}</span> : null}
-                            <span className={r.mockName ? 'text-xs font-medium text-slate-500' : ''}>{formatDateTime(r.createdAt)}</span>
-                            {r.electiveName && <span className="ml-1 text-xs font-medium text-slate-500">{r.electiveName}</span>}
-                            {r.subModeName && <span className="ml-1 text-xs font-medium text-slate-500">{r.subModeName.split(' (')[0]}</span>}
+                      <li key={r.id} className="flex items-center gap-2 py-2">
+                        <button type="button" onClick={() => onOpen(r)} className="flex min-w-0 flex-1 items-center justify-between gap-2 text-left">
+                          <div className="min-w-0">
+                            <div className="truncate text-sm font-bold text-slate-800">
+                              {r.mockName ? <span className="text-blue-700">{r.mockName}</span> : `${r.subjectName} 모의고사`}
+                              {r.sample && <span className="ml-1 rounded bg-violet-100 px-1 align-middle text-[10px] font-bold text-violet-700">예시</span>}
+                            </div>
+                            <div className="truncate text-xs text-slate-500">
+                              <span className="tabular-nums">{formatDateTime(r.createdAt)}</span>
+                              {r.electiveName && ` · ${r.electiveName}`}
+                              {r.subModeName && ` · ${r.subModeName.split(' (')[0]}`}
+                            </div>
+                            <div className="text-xs text-slate-500">
+                              {r.score !== null ? <b className="text-slate-800">{r.score}점</b> : null}
+                              {r.score !== null ? ' · ' : ''}오답 {r.wrongQuestions.length}개 · {r.expMode ? `EXP Lap ${r.laps.length}개` : 'EXP OFF'}
+                              {r.endedEarly && ' · 조기 종료'}
+                            </div>
                           </div>
-                          <div className="text-xs text-slate-500">
-                            {r.score !== null ? `${r.score}점 · ` : ''}오답 {r.wrongQuestions.length}개 · {r.expMode ? `EXP Lap ${r.laps.length}개` : 'EXP OFF'}
-                            {r.endedEarly && ' · 조기 종료'}
-                            {r.sample && <span className="ml-1 rounded bg-violet-100 px-1 text-[10px] font-bold text-violet-700">예시</span>}
-                          </div>
-                        </div>
-                        <ChevronRight size={18} className="shrink-0 text-slate-300" />
-                      </button>
-                      <button type="button" onClick={() => void remove(r.id)} className="rounded-lg p-2 text-slate-400 hover:bg-red-50 hover:text-red-600" aria-label="삭제">
-                        <Trash2 size={16} />
-                      </button>
-                    </li>
+                          <ChevronRight size={18} className="shrink-0 text-slate-300" />
+                        </button>
+                        <button type="button" onClick={() => void remove(r.id)} className="rounded-lg p-2 text-slate-400 hover:bg-red-50 hover:text-red-600" aria-label="삭제">
+                          <Trash2 size={16} />
+                        </button>
+                      </li>
                     ))}
                   </ul>
                 </div>

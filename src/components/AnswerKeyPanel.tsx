@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { useState } from 'react';
 import { fillByKind, grade, normalizeAnswer, parseChoiceDigits, parseShortList } from '../lib/grading';
 import type { AnswerKeyItem } from '../types';
-import { Card, SectionTitle, cx } from './ui';
+import { Card, SectionTitle, Segmented, cx } from './ui';
 
 interface Props {
   total: number;
@@ -25,15 +25,22 @@ const CIRCLE = ['①', '②', '③', '④', '⑤'];
 export function AnswerKeyPanel(p: Props) {
   const [keyOpen, setKeyOpen] = useState(false);
   const [defaultPoints, setDefaultPoints] = useState('');
-
-
+  const [mineView, setMineView] = useState<'wrong' | 'all'>('wrong');
 
   const choiceQs = p.answerKey.map((k, i) => (k.kind === 'choice' ? i + 1 : 0)).filter(Boolean);
   const shortQs = p.answerKey.map((k, i) => (k.kind === 'short' ? i + 1 : 0)).filter(Boolean);
   const keyCount = p.answerKey.filter((k) => k.answer).length;
   const mineCount = p.myAnswers.filter((a) => normalizeAnswer(a)).length;
   const result = grade(p.answerKey, p.myAnswers);
-
+  // 정답·내 답이 모두 있으면 기본으로 틀린 문항(미기입 포함)만 보여줘서 목록을 짧게
+  const graded = keyCount > 0 && mineCount > 0;
+  const onlyWrong = graded && mineView === 'wrong';
+  const rowStatus = (i: number) => {
+    const mine = normalizeAnswer(p.myAnswers[i]);
+    const key = normalizeAnswer(p.answerKey[i].answer);
+    return key && mine ? (mine === key ? 'ok' : 'bad') : key && !mine ? 'empty' : null;
+  };
+  const visibleRows = p.answerKey.map((_, i) => i).filter((i) => !onlyWrong || rowStatus(i) !== 'ok');
 
   const setKeyItem = (i: number, patch: Partial<AnswerKeyItem>) => {
     const next = p.answerKey.slice();
@@ -49,7 +56,15 @@ export function AnswerKeyPanel(p: Props) {
   };
 
   const applyKey = (choice: string[], short: string[]) => {
-    const answers = fillByKind(fillByKind(p.answerKey.map((k) => k.answer), choiceQs, choice), shortQs, short);
+    const answers = fillByKind(
+      fillByKind(
+        p.answerKey.map((k) => k.answer),
+        choiceQs,
+        choice,
+      ),
+      shortQs,
+      short,
+    );
     p.onAnswerKey(p.answerKey.map((k, i) => ({ ...k, answer: answers[i] })));
   };
 
@@ -82,20 +97,8 @@ export function AnswerKeyPanel(p: Props) {
 
       {/* 빠른 입력: 정답 / 내 답 (객관식·단답형 분리) */}
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
-        <QuickEntry
-          id="key"
-          title="정답 빠른 입력"
-          choiceQs={choiceQs}
-          shortQs={shortQs}
-          onApply={applyKey}
-        />
-        <QuickEntry
-          id="mine"
-          title="내 답 빠른 입력"
-          choiceQs={choiceQs}
-          shortQs={shortQs}
-          onApply={applyMine}
-        />
+        <QuickEntry id="key" title="정답 빠른 입력" choiceQs={choiceQs} shortQs={shortQs} onApply={applyKey} />
+        <QuickEntry id="mine" title="내 답 빠른 입력" choiceQs={choiceQs} shortQs={shortQs} onApply={applyMine} />
       </div>
 
       {/* 정답표 편집 */}
@@ -148,7 +151,11 @@ export function AnswerKeyPanel(p: Props) {
                   />
                   <button
                     type="button"
-                    onClick={() => setKeyItem(i, { kind: k.kind === 'short' ? 'choice' : 'short' })}
+                    onClick={() =>
+                      setKeyItem(i, {
+                        kind: k.kind === 'short' ? 'choice' : 'short',
+                      })
+                    }
                     className={cx('ml-auto rounded px-1 text-[10px] font-bold', k.kind === 'short' ? 'bg-violet-100 text-violet-700' : 'bg-slate-200 text-slate-500')}
                     title="5지선다/단답형 전환"
                   >
@@ -163,21 +170,46 @@ export function AnswerKeyPanel(p: Props) {
 
       {/* 3. 내 답안 */}
       <div className="mt-4">
-        <div className="mb-2 flex items-center justify-between">
-          <div className="text-sm font-bold text-slate-800">내 답안 확인·수정 ({mineCount}/{p.total})</div>
-          {mineCount > 0 && (
-            <button type="button" onClick={() => p.onMyAnswers(Array(p.total).fill(''))} className="text-xs font-semibold text-slate-500 hover:text-slate-800">
-              초기화
-            </button>
-          )}
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+          <div className="text-sm font-bold text-slate-800">
+            내 답안 확인·수정 ({mineCount}/{p.total})
+          </div>
+          <div className="flex items-center gap-2">
+            {graded && (
+              <Segmented
+                size="sm"
+                value={mineView}
+                onChange={setMineView}
+                options={[
+                  { value: 'wrong', label: `오답만 ${result.wrong.length}` },
+                  { value: 'all', label: '전체' },
+                ]}
+              />
+            )}
+            {mineCount > 0 && (
+              <button type="button" onClick={() => p.onMyAnswers(Array(p.total).fill(''))} className="text-xs font-semibold text-slate-500 hover:text-slate-800">
+                초기화
+              </button>
+            )}
+          </div>
         </div>
+        {onlyWrong && visibleRows.length === 0 && <p className="rounded-xl bg-emerald-50 px-3 py-2 text-sm font-semibold text-emerald-800">🎉 전부 정답이에요!</p>}
         <div className="grid grid-cols-1 gap-x-4 gap-y-1 sm:grid-cols-2">
-          {p.answerKey.map((k, i) => {
+          {visibleRows.map((i) => {
+            const k = p.answerKey[i];
             const mine = normalizeAnswer(p.myAnswers[i]);
             const key = normalizeAnswer(k.answer);
-            const status = key && mine ? (mine === key ? 'ok' : 'bad') : null;
+            const status = rowStatus(i);
             return (
-              <div key={i} className={cx('flex items-center gap-1.5 rounded-lg px-1.5 py-1', status === 'bad' && 'bg-red-50', status === 'ok' && 'bg-emerald-50/60')}>
+              <div
+                key={i}
+                className={cx(
+                  'flex items-center gap-1.5 rounded-lg px-1.5 py-1',
+                  status === 'bad' && 'bg-red-50',
+                  status === 'ok' && 'bg-emerald-50/60',
+                  status === 'empty' && 'bg-amber-50',
+                )}
+              >
                 <span className={cx('w-7 text-right text-xs font-bold tabular-nums', status === 'bad' ? 'text-red-600' : 'text-slate-600')}>{i + 1}</span>
                 {k.kind === 'short' ? (
                   <input
@@ -215,10 +247,12 @@ export function AnswerKeyPanel(p: Props) {
                   </div>
                 )}
                 {status === 'bad' && <span className="text-[10px] font-bold text-emerald-700">정답 {key}</span>}
+                {status === 'empty' && <span className="text-[10px] font-bold text-amber-700">미기입 · 정답 {key}</span>}
               </div>
             );
           })}
         </div>
+        {onlyWrong && visibleRows.length > 0 && <p className="mt-1 text-[11px] text-slate-500">정답 {p.total - visibleRows.length}문항은 숨겼어요. 고치려면 [전체]를 누르세요.</p>}
       </div>
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-slate-900 p-3 text-white">
@@ -251,7 +285,7 @@ export function AnswerKeyPanel(p: Props) {
           <CheckCheck size={18} /> 채점 결과 반영
         </button>
       </div>
-      <p className="mt-1 text-[11px] text-slate-500">반영하면 아래 오답 체크(OMR)와 총점, 파트별 분석이 채점 결과로 바뀝니다. 미기입 문항은 오답으로 처리됩니다.</p>
+      <p className="mt-1 text-[11px] text-slate-500">반영하면 위 점수와 오답, 파트별 분석이 채점 결과로 바뀝니다. 미기입 문항은 오답으로 처리됩니다.</p>
     </Card>
   );
 }

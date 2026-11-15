@@ -8,7 +8,24 @@ import { SITE } from '../config/site';
 import { useApp } from '../context/AppContext';
 
 export function AccountScreen({ onFeedback }: { onFeedback: (kind: 'feedback' | 'inquiry') => void }) {
-  const { user, authEnabled, authReady, openLogin, logout, deleteAccount, isPro, entitlement, redeemCode, lastSyncCount, repository, openTutorial, showDebug, setShowDebug, theme, setTheme } = useApp();
+  const {
+    user,
+    authEnabled,
+    authReady,
+    openLogin,
+    logout,
+    deleteAccount,
+    isPro,
+    entitlement,
+    redeemCode,
+    lastSyncCount,
+    repository,
+    openTutorial,
+    showDebug,
+    setShowDebug,
+    theme,
+    setTheme,
+  } = useApp();
   const [count, setCount] = useState<number | null>(null);
   const [code, setCode] = useState('');
   const [redeeming, setRedeeming] = useState(false);
@@ -20,7 +37,10 @@ export function AccountScreen({ onFeedback }: { onFeedback: (kind: 'feedback' | 
     setRedeeming(false);
     if (r.ok) {
       setCode('');
-      setCodeMsg({ ok: true, text: `Pro ${r.days}일이 적용됐어요. ${formatDateTime(r.proUntil).slice(0, 10)}까지 이용할 수 있어요.` });
+      setCodeMsg({
+        ok: true,
+        text: `Pro ${r.days}일이 적용됐어요. ${formatDateTime(r.proUntil).slice(0, 10)}까지 이용할 수 있어요.`,
+      });
       return;
     }
     const reasons: Record<string, string> = {
@@ -35,7 +55,10 @@ export function AccountScreen({ onFeedback }: { onFeedback: (kind: 'feedback' | 
   };
 
   const removeAccount = async () => {
-    const ok = await confirmAsync('회원 탈퇴하면 계정과 서버에 저장된 모든 기록, 남은 Pro 기간이 즉시 삭제되고 되돌릴 수 없어요. 탈퇴할까요?', { confirmLabel: '탈퇴하기', danger: true });
+    const ok = await confirmAsync('회원 탈퇴하면 계정과 서버에 저장된 모든 기록, 남은 Pro 기간이 즉시 삭제되고 되돌릴 수 없어요. 탈퇴할까요?', {
+      confirmLabel: '탈퇴하기',
+      danger: true,
+    });
     if (!ok) return;
     const done = await deleteAccount();
     if (!done) await confirmAsync('탈퇴를 처리하지 못했어요. 잠시 후 다시 시도하거나 문의하기로 알려주세요.', { confirmLabel: '확인' });
@@ -50,7 +73,9 @@ export function AccountScreen({ onFeedback }: { onFeedback: (kind: 'feedback' | 
 
   const exportData = async () => {
     const data = await repository.list();
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const blob = new Blob([JSON.stringify(data, null, 2)], {
+      type: 'application/json',
+    });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
@@ -90,7 +115,11 @@ export function AccountScreen({ onFeedback }: { onFeedback: (kind: 'feedback' | 
                 </div>
               </div>
             </div>
-            <button type="button" onClick={() => void logout()} className="flex shrink-0 items-center gap-1 rounded-lg border border-slate-300 px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50">
+            <button
+              type="button"
+              onClick={() => void logout()}
+              className="flex shrink-0 items-center gap-1 rounded-lg border border-slate-300 px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50"
+            >
               <LogOut size={14} /> 로그아웃
             </button>
           </div>
@@ -126,7 +155,12 @@ export function AccountScreen({ onFeedback }: { onFeedback: (kind: 'feedback' | 
             if (a.kind === 'member') return `무료 회원 · EXP 모드 ${a.limit}회 중 ${a.remaining}회 남음`;
             return `무료 회원 · EXP 모드 무료 ${a.limit}회를 모두 사용했어요.`;
           })()}
-          {isPro && entitlement?.proUntil && SITE.betaFree && <div className="mt-1 text-xs text-amber-700">Pro 이용권: {formatDateTime(entitlement.proUntil).slice(0, 10)}까지</div>}
+          {isPro && entitlement?.proUntil && SITE.betaFree && (
+            <div className="mt-1 text-xs text-amber-700">
+              Pro 이용권: {formatDateTime(entitlement.proUntil).slice(0, 10)}
+              까지
+            </div>
+          )}
         </div>
 
         {user && (
@@ -159,29 +193,47 @@ export function AccountScreen({ onFeedback }: { onFeedback: (kind: 'feedback' | 
             {codeMsg && <p className={`mt-1 text-xs font-semibold ${codeMsg.ok ? 'text-emerald-700' : 'text-red-600'}`}>{codeMsg.text}</p>}
           </form>
         )}
-        <p className="mt-3 text-[11px] text-slate-500">구독 결제는 준비 중입니다. 이벤트 등으로 받은 이용권 코드를 {user ? '위에 입력하면' : '로그인 후 이곳에 입력하면'} Pro가 바로 적용됩니다.</p>
+        <p className="mt-3 text-[11px] text-slate-500">
+          구독 결제는 준비 중입니다. 이벤트 등으로 받은 이용권 코드를 {user ? '위에 입력하면' : '로그인 후 이곳에 입력하면'} Pro가 바로 적용됩니다.
+        </p>
       </Card>
 
       <Card>
         <SectionTitle>데이터 관리</SectionTitle>
         <p className="mb-3 text-sm text-slate-600">저장된 기록: {count === null ? '…' : `${count}개`}</p>
         <div className="grid gap-2 sm:grid-cols-2">
-          <button type="button" onClick={() => void exportData()} className="flex h-11 items-center justify-center gap-2 rounded-xl border border-slate-300 text-sm font-bold text-slate-700 hover:bg-slate-50">
+          <button
+            type="button"
+            onClick={() => void exportData()}
+            className="flex h-11 items-center justify-center gap-2 rounded-xl border border-slate-300 text-sm font-bold text-slate-700 hover:bg-slate-50"
+          >
             <Download size={16} /> JSON 내보내기
           </button>
-          <button type="button" onClick={() => void clearAll()} className="flex h-11 items-center justify-center gap-2 rounded-xl border border-red-300 text-sm font-bold text-red-600 hover:bg-red-50">
+          <button
+            type="button"
+            onClick={() => void clearAll()}
+            className="flex h-11 items-center justify-center gap-2 rounded-xl border border-red-300 text-sm font-bold text-red-600 hover:bg-red-50"
+          >
             <Trash2 size={16} /> 전체 기록 삭제
           </button>
         </div>
       </Card>
 
       <div className="grid grid-cols-2 gap-2">
-        <button type="button" onClick={() => onFeedback('feedback')} className="flex flex-col items-start rounded-2xl border border-slate-200 bg-white p-4 text-left shadow-sm hover:border-blue-400">
+        <button
+          type="button"
+          onClick={() => onFeedback('feedback')}
+          className="flex flex-col items-start rounded-2xl border border-slate-200 bg-white p-4 text-left shadow-sm hover:border-blue-400"
+        >
           <MessageSquareHeart size={22} className="text-rose-500" />
           <span className="mt-2 text-sm font-black text-slate-900">의견 보내기</span>
           <span className="text-xs text-slate-500">개선 아이디어, 불편한 점</span>
         </button>
-        <button type="button" onClick={() => onFeedback('inquiry')} className="flex flex-col items-start rounded-2xl border border-slate-200 bg-white p-4 text-left shadow-sm hover:border-blue-400">
+        <button
+          type="button"
+          onClick={() => onFeedback('inquiry')}
+          className="flex flex-col items-start rounded-2xl border border-slate-200 bg-white p-4 text-left shadow-sm hover:border-blue-400"
+        >
           <Mail size={22} className="text-blue-600" />
           <span className="mt-2 text-sm font-black text-slate-900">문의하기</span>
           <span className="text-xs text-slate-500">사용 방법, 오류 신고</span>
@@ -226,13 +278,24 @@ export function AccountScreen({ onFeedback }: { onFeedback: (kind: 'feedback' | 
         사용법 다시 보기
       </button>
 
-      <Card>
-        <SectionTitle icon={<MonitorSmartphone size={18} />}>기기 호환성</SectionTitle>
-        <ul className="space-y-1 text-sm">
-          <li>화면 꺼짐 방지 (Wake Lock): {wakeLockSupported ? '✅ 지원' : '⚠️ 미지원 — 기기 화면 자동 잠금을 꺼주세요'}</li>
-          <li>타종 소리 (Web Audio): {audioSupported ? '✅ 지원' : '⚠️ 미지원'}</li>
-          <li>안내 음성 (Speech Synthesis): {speechSupported ? '✅ 지원' : '⚠️ 미지원 (타종만 재생)'}</li>
-        </ul>
+      <Card className={wakeLockSupported && audioSupported && speechSupported ? '!py-3' : undefined}>
+        {wakeLockSupported && audioSupported && speechSupported ? (
+          <div className="flex items-center justify-between gap-2 text-sm">
+            <span className="flex items-center gap-2 font-bold text-slate-800">
+              <MonitorSmartphone size={18} /> 기기 호환성
+            </span>
+            <span className="text-xs font-semibold text-emerald-700">✅ 화면 꺼짐 방지 · 타종 · 안내 음성 모두 지원</span>
+          </div>
+        ) : (
+          <>
+            <SectionTitle icon={<MonitorSmartphone size={18} />}>기기 호환성</SectionTitle>
+            <ul className="space-y-1 text-sm">
+              <li>화면 꺼짐 방지 (Wake Lock): {wakeLockSupported ? '✅ 지원' : '⚠️ 미지원 — 기기 화면 자동 잠금을 꺼주세요'}</li>
+              <li>타종 소리 (Web Audio): {audioSupported ? '✅ 지원' : '⚠️ 미지원'}</li>
+              <li>안내 음성 (Speech Synthesis): {speechSupported ? '✅ 지원' : '⚠️ 미지원 (타종만 재생)'}</li>
+            </ul>
+          </>
+        )}
       </Card>
 
       {user && (

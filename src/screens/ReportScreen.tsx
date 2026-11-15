@@ -1,4 +1,4 @@
-import { AlertTriangle, BarChart3, CheckCircle2, ClipboardCheck, Home, Info, RotateCcw, Save, Timer, Trophy } from 'lucide-react';
+import { AlertTriangle, BarChart3, CheckCircle2, ChevronDown, ClipboardCheck, Home, Info, RotateCcw, Save, Timer } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { AnswerKeyPanel } from '../components/AnswerKeyPanel';
@@ -40,7 +40,10 @@ export function ReportScreen({
     () =>
       (subject?.sections ?? [{ id: 'all', name: '전체', q_start: 1, q_end: result.totalQuestions }])
         .filter((sec) => sec.q_start <= result.totalQuestions)
-        .map((sec) => ({ ...sec, q_end: Math.min(sec.q_end, result.totalQuestions) })),
+        .map((sec) => ({
+          ...sec,
+          q_end: Math.min(sec.q_end, result.totalQuestions),
+        })),
     [subject, result.totalQuestions],
   );
 
@@ -52,14 +55,17 @@ export function ReportScreen({
   const [mockName, setMockName] = useState(result.mockName ?? '');
   const [answerKey, setAnswerKey] = useState(() => ensureKey(result.answerKey, result.totalQuestions, shortSet));
   const [myAnswers, setMyAnswers] = useState<string[]>(() => Array.from({ length: result.totalQuestions }, (_, i) => result.myAnswers?.[i] ?? ''));
-  const markDirty = <T,>(setter: (v: T) => void) => (v: T) => {
-    setter(v);
-    setDirty(true);
-  };
+  const markDirty =
+    <T,>(setter: (v: T) => void) =>
+    (v: T) => {
+      setter(v);
+      setDirty(true);
+    };
   const [saved, setSaved] = useState(initiallySaved);
   const [dirty, setDirty] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const [omrOpen, setOmrOpen] = useState(false);
 
   const logs = useMemo(() => buildQuestionLogs(result.laps, result.totalQuestions), [result.laps, result.totalQuestions]);
   const summary = useMemo(() => summarize(logs), [logs]);
@@ -103,19 +109,29 @@ export function ReportScreen({
   };
 
   const tabs: Array<{ id: Tab; label: string; icon: JSX.Element }> = [
-    { id: 'score', label: '점수 · 오답 체크', icon: <ClipboardCheck size={16} /> },
+    {
+      id: 'score',
+      label: '점수 · 오답 체크',
+      icon: <ClipboardCheck size={16} />,
+    },
     { id: 'exp', label: 'EXP 시간 통계', icon: <Timer size={16} /> },
     { id: 'save', label: '저장 · 공유', icon: <Save size={16} /> },
   ];
 
   const correctCount = result.totalQuestions - wrong.size;
+  // 정답·내 답을 입력해 채점했으면 OMR 수동 체크는 중복이라 접어 둠
+  const gradedByPanel = answerKey.some((k) => k.answer) && myAnswers.some((a) => a);
   const chartData = logs.map((l) => ({
     q: l.questionNo,
     first: +(l.firstLapMs / 1000).toFixed(1),
     retry: +(l.retryMs / 1000).toFixed(1),
     wrong: wrong.has(l.questionNo),
   }));
-  const sectionChart = breakdown.map((b) => ({ name: b.section.name, wrong: b.wrong, correct: b.total - b.wrong }));
+  const sectionChart = breakdown.map((b) => ({
+    name: b.section.name,
+    wrong: b.wrong,
+    correct: b.total - b.wrong,
+  }));
 
   return (
     <div className="space-y-4">
@@ -142,7 +158,24 @@ export function ReportScreen({
           {result.electiveName && <span className="rounded bg-white/15 px-2 py-0.5 text-xs">{result.electiveName}</span>}
           {result.endedEarly && <span className="rounded bg-amber-500 px-2 py-0.5 text-xs font-bold text-amber-950">조기 종료</span>}
         </div>
-        <div className="mt-3 grid grid-cols-3 gap-2 text-center text-xs">
+        <div className="mt-3 grid grid-cols-4 gap-2 text-center text-xs">
+          <label className="rounded-xl bg-blue-500/30 p-2 ring-1 ring-blue-300/40">
+            <div className="text-blue-100">점수</div>
+            <div className="mt-0.5 flex items-baseline justify-center gap-0.5">
+              <input
+                inputMode="numeric"
+                aria-label="총점"
+                value={scoreText}
+                onChange={(e) => {
+                  setScoreText(e.target.value.replace(/[^0-9.]/g, ''));
+                  setDirty(true);
+                }}
+                placeholder="--"
+                className="w-12 bg-transparent text-center font-mono text-base font-bold text-white outline-none placeholder:text-white/40"
+              />
+              <span className="text-[10px] text-white/60">점</span>
+            </div>
+          </label>
           <div className="rounded-xl bg-white/10 p-2">
             <div className="text-white/60">사용 시간</div>
             <div className="mt-0.5 font-mono text-base font-bold">{msToMMSS(result.elapsedMs)}</div>
@@ -195,46 +228,43 @@ export function ReportScreen({
               setDirty(true);
             }}
           />
-          <Card>
-            <SectionTitle icon={<Trophy size={18} />}>총점 입력</SectionTitle>
-            <div className="flex items-center gap-2">
-              <input
-                inputMode="numeric"
-                value={scoreText}
-                onChange={(e) => {
-                  setScoreText(e.target.value.replace(/[^0-9.]/g, ''));
-                  setDirty(true);
-                }}
-                placeholder="예: 92"
-                className="h-12 w-32 rounded-xl border border-slate-300 px-3 text-lg font-bold tabular-nums outline-none focus:border-blue-500"
-              />
-              <span className="text-sm text-slate-500">점</span>
-            </div>
-          </Card>
-
-          <Card>
-            <SectionTitle
-              icon={<ClipboardCheck size={18} />}
-              right={
-                wrong.size > 0 && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setWrong(new Set());
-                      setDirty(true);
-                    }}
-                    className="text-xs font-semibold text-slate-500 hover:text-slate-800"
-                  >
-                    초기화
-                  </button>
-                )
-              }
-            >
-              오답 문항 체크 (OMR)
-            </SectionTitle>
-            <p className="mb-3 text-xs text-slate-500">틀린 문항 번호를 눌러 빨간색으로 체크하세요. 오답 {wrong.size}개</p>
-            <OmrGrid total={result.totalQuestions} wrong={wrong} onToggle={toggleWrong} />
-          </Card>
+          {gradedByPanel && !omrOpen ? (
+            <Card className="!py-3">
+              <button type="button" onClick={() => setOmrOpen(true)} className="flex w-full items-center justify-between gap-2 text-left">
+                <span className="min-w-0 text-sm">
+                  <b className="text-slate-900">오답 {wrong.size}개</b>
+                  <span className="ml-1 truncate text-slate-500">{wrongList.length ? `· ${wrongList.join(', ')}번` : ''}</span>
+                </span>
+                <span className="flex shrink-0 items-center gap-1 text-xs font-semibold text-slate-500">
+                  직접 수정 <ChevronDown size={14} />
+                </span>
+              </button>
+            </Card>
+          ) : (
+            <Card>
+              <SectionTitle
+                icon={<ClipboardCheck size={18} />}
+                right={
+                  wrong.size > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setWrong(new Set());
+                        setDirty(true);
+                      }}
+                      className="text-xs font-semibold text-slate-500 hover:text-slate-800"
+                    >
+                      초기화
+                    </button>
+                  )
+                }
+              >
+                오답 문항 체크 (OMR)
+              </SectionTitle>
+              <p className="mb-3 text-xs text-slate-500">틀린 문항 번호를 눌러 빨간색으로 체크하세요. 오답 {wrong.size}개</p>
+              <OmrGrid total={result.totalQuestions} wrong={wrong} onToggle={toggleWrong} />
+            </Card>
+          )}
 
           <Card>
             <SectionTitle icon={<BarChart3 size={18} />}>파트별 오답 분석</SectionTitle>
@@ -315,10 +345,7 @@ export function ReportScreen({
                       }}
                     />
                     <YAxis tick={{ fontSize: 11 }} />
-                    <Tooltip
-                      formatter={(v: number, name: string) => [`${v}초`, name]}
-                      labelFormatter={(q: number) => `${q}번 문항${wrong.has(q) ? ' (오답)' : ''}`}
-                    />
+                    <Tooltip formatter={(v: number, name: string) => [`${v}초`, name]} labelFormatter={(q: number) => `${q}번 문항${wrong.has(q) ? ' (오답)' : ''}`} />
                     <Legend wrapperStyle={{ fontSize: 12 }} />
                     <Bar dataKey="first" name="1차 풀이" stackId="t" fill={BLUE} />
                     <Bar dataKey="retry" name="재도전 (2차 이상)" stackId="t" fill={ORANGE} radius={[3, 3, 0, 0]} />
@@ -424,63 +451,78 @@ export function ReportScreen({
 
       {tab === 'save' && (
         <>
-        <Card>
-          <SectionTitle icon={<Save size={18} />}>결과 저장</SectionTitle>
-          <textarea
-            value={memo}
-            onChange={(e) => {
-              setMemo(e.target.value);
-              setDirty(true);
+          <Card>
+            <SectionTitle icon={<Save size={18} />}>결과 저장</SectionTitle>
+            <textarea
+              value={memo}
+              onChange={(e) => {
+                setMemo(e.target.value);
+                setDirty(true);
+              }}
+              placeholder="메모 (예: 독서 2지문 시간 초과, 문학 선지 재확인 필요)"
+              className="h-24 w-full rounded-xl border border-slate-300 p-3 text-sm outline-none focus:border-blue-500"
+            />
+            <div className="mt-2 text-xs text-slate-500">
+              점수 {scoreText || '미입력'} · 오답 {wrong.size}개 · Lap {result.laps.length}개 · 저장 위치: {user ? `${user.name} 계정 (데모: 이 브라우저)` : '이 브라우저 (비회원)'}
+            </div>
+          </Card>
+          <ShareCardPanel
+            data={{
+              title: mockName.trim() || result.examTitle,
+              subject: [result.subjectName, result.electiveName].filter(Boolean).join(' · '),
+              dateLabel: formatDateTime(result.createdAt).slice(0, 10),
+              score: scoreText.trim() === '' ? null : Number(scoreText),
+              correct: correctCount,
+              total: result.totalQuestions,
+              elapsedLabel: msToMMSS(result.elapsedMs),
+              durationLabel: `${result.durationMin}:00`,
+              sections: breakdown.map((b) => ({
+                name: b.section.name,
+                time: result.expMode && b.timeMs > 0 ? msToKorean(b.timeMs) : null,
+                wrong: b.wrong,
+                total: b.total,
+              })),
+              highlight: result.expMode && summary.attemptedCount ? `문항당 평균 ${msToKorean(summary.meanMs)} · 보류 후 다시 푼 문항 ${summary.regressions.length}개` : undefined,
             }}
-            placeholder="메모 (예: 독서 2지문 시간 초과, 문학 선지 재확인 필요)"
-            className="h-24 w-full rounded-xl border border-slate-300 p-3 text-sm outline-none focus:border-blue-500"
           />
-          <div className="mt-2 text-xs text-slate-500">
-            점수 {scoreText || '미입력'} · 오답 {wrong.size}개 · Lap {result.laps.length}개 · 저장 위치: {user ? `${user.name} 계정 (데모: 이 브라우저)` : '이 브라우저 (비회원)'}
-          </div>
-        </Card>
-        <ShareCardPanel
-          data={{
-            title: mockName.trim() || result.examTitle,
-            subject: [result.subjectName, result.electiveName].filter(Boolean).join(' · '),
-            dateLabel: formatDateTime(result.createdAt).slice(0, 10),
-            score: scoreText.trim() === '' ? null : Number(scoreText),
-            correct: correctCount,
-            total: result.totalQuestions,
-            elapsedLabel: msToMMSS(result.elapsedMs),
-            durationLabel: `${result.durationMin}:00`,
-            sections: breakdown.map((b) => ({ name: b.section.name, time: result.expMode && b.timeMs > 0 ? msToKorean(b.timeMs) : null, wrong: b.wrong, total: b.total })),
-            highlight: result.expMode && summary.attemptedCount ? `문항당 평균 ${msToKorean(summary.meanMs)} · 보류 후 다시 푼 문항 ${summary.regressions.length}개` : undefined,
-          }}
-        />
         </>
       )}
 
       {error && <div className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</div>}
 
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-        <button
-          type="button"
-          onClick={save}
-          disabled={saving || (saved && !dirty)}
-          className="flex h-12 items-center justify-center gap-2 rounded-xl bg-blue-600 text-sm font-black text-white shadow hover:bg-blue-700 disabled:bg-emerald-600 sm:col-span-1"
-        >
-          {saved && !dirty ? (
-            <>
-              <CheckCircle2 size={18} /> 저장 완료
-            </>
-          ) : (
-            <>
-              <Save size={18} /> {saved ? '변경 내용 저장' : '결과 저장하기'}
-            </>
-          )}
-        </button>
-        <button type="button" onClick={onRetry} className="flex h-12 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white text-sm font-bold text-slate-700 hover:bg-slate-50">
-          <RotateCcw size={18} /> 같은 과목 다시 응시
-        </button>
-        <button type="button" onClick={onHome} className="flex h-12 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white text-sm font-bold text-slate-700 hover:bg-slate-50">
-          <Home size={18} /> 홈으로
-        </button>
+      <div className="sticky bottom-16 z-20 -mx-4 bg-gradient-to-t from-slate-100 via-slate-100/95 to-transparent px-4 pb-2 pt-5 sm:static sm:mx-0 sm:bg-none sm:p-0">
+        <div className="grid grid-cols-[minmax(0,1fr)_auto_auto] gap-2 sm:grid-cols-3">
+          <button
+            type="button"
+            onClick={save}
+            disabled={saving || (saved && !dirty)}
+            className="flex h-12 min-w-0 items-center justify-center gap-2 rounded-xl bg-blue-600 px-3 text-sm font-black text-white shadow hover:bg-blue-700 disabled:bg-emerald-600"
+          >
+            {saved && !dirty ? (
+              <>
+                <CheckCircle2 size={18} /> 저장 완료
+              </>
+            ) : (
+              <>
+                <Save size={18} /> {saved ? '변경 내용 저장' : '결과 저장하기'}
+              </>
+            )}
+          </button>
+          <button
+            type="button"
+            onClick={onRetry}
+            className="flex h-12 items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 text-sm font-bold text-slate-700 hover:bg-slate-50 sm:px-2"
+          >
+            <RotateCcw size={18} /> <span className="hidden sm:inline">같은 과목&nbsp;</span>다시 응시
+          </button>
+          <button
+            type="button"
+            onClick={onHome}
+            className="flex h-12 items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 text-sm font-bold text-slate-700 hover:bg-slate-50 sm:px-2"
+          >
+            <Home size={18} /> 홈<span className="hidden sm:inline">으로</span>
+          </button>
+        </div>
       </div>
     </div>
   );
