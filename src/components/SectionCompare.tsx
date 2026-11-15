@@ -29,7 +29,7 @@ export function SectionCompare({ result, sections }: { result: ExamResult; secti
       <SectionTitle icon={<Gauge size={18} />}>파트별 시간: 평균 vs 이번 회차</SectionTitle>
       {!ready ? (
         <div className="rounded-xl bg-slate-50 p-4 text-center text-sm text-slate-600">
-          같은 과목{result.electiveName ? `(${result.electiveName})` : ''}을 EXP 모드로 <b>{MIN_COMPARE_RECORDS}회</b> 이상 저장하면 파트별 평균과 비교할 수 있어요.
+          같은 과목{result.electiveName ? `(${result.electiveName})` : ''}을 Pro 모드로 <b>{MIN_COMPARE_RECORDS}회</b> 이상 저장하면 파트별 평균과 비교할 수 있어요.
           <div className="mx-auto mt-3 h-2 max-w-xs overflow-hidden rounded-full bg-slate-200">
             <div className="h-full rounded-full bg-blue-500" style={{ width: `${(data.samples / MIN_COMPARE_RECORDS) * 100}%` }} />
           </div>

@@ -142,7 +142,7 @@ export function AccountScreen({ onFeedback }: { onFeedback: (kind: 'feedback' | 
       <Card>
         <SectionTitle icon={<Crown size={18} className="text-amber-500" />}>실모벅벅 Pro</SectionTitle>
         <ul className="mb-3 space-y-1 text-sm text-slate-600">
-          <li>· EXP 모드(문항별 시간 측정) 무제한</li>
+          <li>· Pro 모드(문항별 시간 측정) 무제한</li>
           <li>· 광고 없이 이용</li>
           <li>· 휴대폰·태블릿·PC 기록 동기화 (로그인 회원 모두 제공)</li>
         </ul>
@@ -151,9 +151,9 @@ export function AccountScreen({ onFeedback }: { onFeedback: (kind: 'feedback' | 
             const a = getExpAccess(user, entitlement);
             if (a.kind === 'beta') return '🎉 지금은 베타 기간이라 모든 기능이 무료입니다.';
             if (a.kind === 'pro') return `Pro 이용 중${a.until ? ` · ${formatDateTime(a.until).slice(0, 10)}까지` : ''}`;
-            if (a.kind === 'guest') return '로그인하면 EXP 모드를 무료로 10회 쓸 수 있어요.';
-            if (a.kind === 'member') return `무료 회원 · EXP 모드 ${a.limit}회 중 ${a.remaining}회 남음`;
-            return `무료 회원 · EXP 모드 무료 ${a.limit}회를 모두 사용했어요.`;
+            if (a.kind === 'guest') return '로그인하면 Pro 모드를 무료로 10회 쓸 수 있어요.';
+            if (a.kind === 'member') return `무료 회원 · Pro 모드 ${a.limit}회 중 ${a.remaining}회 남음`;
+            return `무료 회원 · Pro 모드 무료 ${a.limit}회를 모두 사용했어요.`;
           })()}
           {isPro && entitlement?.proUntil && SITE.betaFree && (
             <div className="mt-1 text-xs text-amber-700">

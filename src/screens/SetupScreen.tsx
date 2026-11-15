@@ -150,7 +150,7 @@ export function SetupScreen({
       const ok = await consumeExp();
       if (!ok) {
         setStarting(false);
-        setExpError('EXP 모드를 시작하지 못했어요. 무료 횟수를 모두 썼거나 인터넷 연결이 끊겼을 수 있어요. EXP 모드를 끄고 시작하거나 잠시 후 다시 시도해주세요.');
+        setExpError('Pro 모드를 시작하지 못했어요. 무료 횟수를 모두 썼거나 인터넷 연결이 끊겼을 수 있어요. Pro 모드를 끄고 시작하거나 잠시 후 다시 시도해주세요.');
         return;
       }
     }
@@ -325,7 +325,7 @@ export function SetupScreen({
       </Card>
 
       <Card>
-        <SectionTitle icon={<Gauge size={18} />}>EXP 모드 (문항별 소요 시간 측정)</SectionTitle>
+        <SectionTitle icon={<Gauge size={18} />}>Pro 모드 (문항별 소요 시간 측정)</SectionTitle>
         <Toggle
           checked={expOn}
           onChange={(v) => update('expMode', v)}
@@ -376,10 +376,10 @@ export function SetupScreen({
                   : 'bg-slate-100 text-slate-700',
           )}
         >
-          {expAccess.kind === 'beta' && <span className="font-semibold">🎉 베타 기간 무료 · EXP 모드를 횟수 제한 없이 쓸 수 있습니다.</span>}
+          {expAccess.kind === 'beta' && <span className="font-semibold">🎉 베타 기간 무료 · Pro 모드를 횟수 제한 없이 쓸 수 있습니다.</span>}
           {expAccess.kind === 'pro' && (
             <span className="flex items-center gap-1 font-semibold">
-              <Crown size={14} className="fill-amber-400 text-amber-500" /> Pro 이용 중 · EXP 모드 무제한
+              <Crown size={14} className="fill-amber-400 text-amber-500" /> Pro 이용권 사용 중 · Pro 모드 무제한
             </span>
           )}
           {expAccess.kind === 'member' && (
@@ -389,7 +389,7 @@ export function SetupScreen({
                 {expOn && <span className="font-normal text-blue-700"> (시작하면 1회 차감)</span>}
               </span>
               <button type="button" onClick={onOpenAccount} className="font-bold text-amber-700 underline-offset-2 hover:underline">
-                Pro는 무제한
+                이용권은 무제한
               </button>
             </>
           )}
@@ -406,7 +406,7 @@ export function SetupScreen({
           {expAccess.kind === 'guest' && (
             <>
               <span className="flex items-center gap-1 font-semibold">
-                <Lock size={13} /> 로그인하면 EXP 모드를 무료로 10회 쓸 수 있습니다.
+                <Lock size={13} /> 로그인하면 Pro 모드를 무료로 10회 쓸 수 있습니다.
               </span>
               <button type="button" onClick={openLogin} className="rounded-lg bg-slate-900 px-2.5 py-1 font-bold text-white">
                 회원가입 / 로그인
@@ -541,7 +541,7 @@ export function SetupScreen({
               {' · '}
               {wait > 0 ? `${minToHM(timing.startMin - wait)} 대기 → ` : ''}
               {minToHM(timing.startMin)}~{minToHM(timing.endMin)}
-              {expOn ? ' · EXP' : ''}
+              {expOn ? ' · Pro 모드' : ''}
             </span>
           </div>
           <button

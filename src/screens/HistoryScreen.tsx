@@ -367,7 +367,7 @@ export function HistoryScreen({ examId, onOpen }: { examId: string; onOpen: (r: 
                 {trendMetric === 'score'
                   ? '입력한 총점의 변화예요.'
                   : trendMetric === 'avgSec'
-                    ? 'EXP 모드로 푼 회차의 문항당 평균 풀이 시간(초)이에요. 낮아질수록 빨라진 거예요.'
+                    ? 'Pro 모드로 푼 회차의 문항당 평균 풀이 시간(초)이에요. 낮아질수록 빨라진 거예요.'
                     : '회차별 오답 개수예요.'}
               </p>
             </Card>
@@ -416,7 +416,7 @@ export function HistoryScreen({ examId, onOpen }: { examId: string; onOpen: (r: 
                             </div>
                             <div className="text-xs text-slate-500">
                               {r.score !== null ? <b className="text-slate-800">{r.score}점</b> : null}
-                              {r.score !== null ? ' · ' : ''}오답 {r.wrongQuestions.length}개 · {r.expMode ? `EXP Lap ${r.laps.length}개` : 'EXP OFF'}
+                              {r.score !== null ? ' · ' : ''}오답 {r.wrongQuestions.length}개 · {r.expMode ? `Pro Lap ${r.laps.length}개` : 'Pro 모드 OFF'}
                               {r.endedEarly && ' · 조기 종료'}
                             </div>
                           </div>

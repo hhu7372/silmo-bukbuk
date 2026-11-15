@@ -35,6 +35,7 @@ html.dark .bg-white\/90 { background-color: rgb(15 23 42 / 0.9); }
 html.dark .border-amber-200 { border-color: rgb(146 64 14); }
 html.dark .border-amber-300 { border-color: rgb(180 83 9); }
 html.dark .border-emerald-300 { border-color: rgb(4 120 87); }
+html.dark .border-orange-300 { border-color: rgb(194 65 12); }
 html.dark .border-red-300 { border-color: rgb(185 28 28); }
 html.dark .border-slate-100 { border-color: rgb(30 41 59); }
 html.dark .border-slate-200 { border-color: rgb(51 65 85); }
@@ -47,6 +48,7 @@ html.dark .hover\:bg-slate-200:hover { background-color: rgb(51 65 85); }
 html.dark .hover\:bg-slate-200\/60:hover { background-color: rgb(51 65 85 / 0.6); }
 html.dark .hover\:bg-slate-300:hover { background-color: rgb(71 85 105); }
 html.dark .hover\:bg-slate-50:hover { background-color: rgb(30 41 59 / 0.55); }
+html.dark .hover\:bg-white\/15:hover { background-color: rgb(15 23 42 / 0.15); }
 html.dark .hover\:bg-white\/20:hover { background-color: rgb(15 23 42 / 0.2); }
 html.dark .hover\:border-slate-300:hover { border-color: rgb(71 85 105); }
 html.dark .hover\:text-red-600:hover { color: rgb(248 113 113); }

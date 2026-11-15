@@ -114,7 +114,7 @@ export function ReportScreen({
       label: '점수 · 오답 체크',
       icon: <ClipboardCheck size={16} />,
     },
-    { id: 'exp', label: 'EXP 시간 통계', icon: <Timer size={16} /> },
+    { id: 'exp', label: 'Pro 시간 통계', icon: <Timer size={16} /> },
     { id: 'save', label: '저장 · 공유', icon: <Save size={16} /> },
   ];
 
@@ -306,7 +306,7 @@ export function ReportScreen({
         (!result.expMode || result.laps.length === 0 ? (
           <Card>
             <div className="py-6 text-center text-sm text-slate-500">
-              {result.expMode ? '기록된 Lap이 없습니다.' : '이번 시험은 EXP 모드 OFF로 진행되어 문항별 시간 기록이 없습니다.'}
+              {result.expMode ? '기록된 Lap이 없습니다.' : '이번 시험은 Pro 모드 OFF로 진행되어 문항별 시간 기록이 없습니다.'}
             </div>
           </Card>
         ) : (

@@ -567,7 +567,7 @@ export function ExamScreen({ settings, onFinish }: { settings: ExamSettings; onF
             {clock}
           </div>
           <div className={cx('shrink-0 rounded-2xl border p-4 text-center text-sm', panel, muted)}>
-            EXP 모드 OFF — 시계만 표시됩니다. 시험 종료 후 점수와 오답 문항을 기록할 수 있습니다.
+            Pro 모드 OFF — 시계만 표시됩니다. 시험 종료 후 점수와 오답 문항을 기록할 수 있습니다.
           </div>
         </>
       ) : (
