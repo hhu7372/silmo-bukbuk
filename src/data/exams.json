@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-11-05",
+  "updated_at": "2026-11-22",
   "categories": [
     {
       "id": "csat",
@@ -20,7 +20,7 @@
       "exam_id": "csat_standard",
       "exam_title": "대학수학능력시험",
       "short_title": "수능",
-      "edition": "2027학년도 수능 기준 (2026년 11월 시행)",
+      "edition": "2028학년도 수능 기준 (2027년 11월 18일 시행)",
       "category": "csat",
       "popularity": 52,
       "schedule_summary": [
@@ -78,19 +78,45 @@
         {
           "type": "exam",
           "period": "4교시",
-          "name": "한국사·탐구(사회/과학/직업)",
-          "time": "14:50 ~ 16:37",
-          "duration": 107,
+          "name": "한국사",
+          "time": "14:50 ~ 15:20",
+          "duration": 30,
           "questions": 20,
           "entry_deadline": "14:40까지"
         },
         {
           "type": "break",
-          "period": "쉬는 시간",
-          "name": "휴식",
-          "time": "16:37 ~ 16:55",
-          "duration": 18,
-          "entry_deadline": "16:55까지"
+          "period": "4교시",
+          "name": "문답지 회수·배부",
+          "time": "15:20 ~ 15:35",
+          "duration": 15,
+          "entry_deadline": "-"
+        },
+        {
+          "type": "exam",
+          "period": "4교시",
+          "name": "통합사회",
+          "time": "15:35 ~ 16:15",
+          "duration": 40,
+          "questions": 25,
+          "entry_deadline": "-"
+        },
+        {
+          "type": "break",
+          "period": "4교시",
+          "name": "문답지 회수·배부",
+          "time": "16:15 ~ 16:30",
+          "duration": 15,
+          "entry_deadline": "-"
+        },
+        {
+          "type": "exam",
+          "period": "4교시",
+          "name": "통합과학",
+          "time": "16:30 ~ 17:10",
+          "duration": 40,
+          "questions": 25,
+          "entry_deadline": "-"
         }
       ],
       "subjects": [
@@ -105,33 +131,22 @@
           "total_questions": 45,
           "warning_min": 10,
           "accent": "blue",
-          "elective_label": "국어 선택과목",
-          "electives": [
-            {
-              "id": "hwajak",
-              "name": "화법과 작문"
-            },
-            {
-              "id": "eonmae",
-              "name": "언어와 매체"
-            }
-          ],
           "sections": [
             {
               "id": "reading",
-              "name": "독서 (공통)",
+              "name": "독서와 작문",
               "q_start": 1,
               "q_end": 17
             },
             {
               "id": "literature",
-              "name": "문학 (공통)",
+              "name": "문학",
               "q_start": 18,
               "q_end": 34
             },
             {
-              "id": "elective",
-              "name": "선택 (화법과작문 / 언어와매체)",
+              "id": "speech_lang",
+              "name": "화법과 언어",
               "q_start": 35,
               "q_end": 45
             }
@@ -154,7 +169,6 @@
           "total_questions": 30,
           "warning_min": 10,
           "accent": "violet",
-          "elective_label": "수학 선택과목",
           "short_answer_questions": [
             16,
             17,
@@ -166,36 +180,22 @@
             29,
             30
           ],
-          "electives": [
-            {
-              "id": "prob",
-              "name": "확률과 통계"
-            },
-            {
-              "id": "calc",
-              "name": "미적분"
-            },
-            {
-              "id": "geom",
-              "name": "기하"
-            }
-          ],
           "sections": [
             {
               "id": "common_mc",
-              "name": "공통 객관식",
+              "name": "객관식 (1~15번)",
               "q_start": 1,
               "q_end": 15
             },
             {
               "id": "common_sa",
-              "name": "공통 단답형",
+              "name": "단답형 (16~22번)",
               "q_start": 16,
               "q_end": 22
             },
             {
-              "id": "elective",
-              "name": "선택 (확통/미적/기하)",
+              "id": "late",
+              "name": "후반부 (23~30번)",
               "q_start": 23,
               "q_end": 30
             }
@@ -287,112 +287,58 @@
           }
         },
         {
-          "id": "sci",
-          "tab_name": "과학",
-          "display_name": "과학탐구",
-          "period": "4교시 (과학탐구)",
+          "id": "int_soc",
+          "tab_name": "통합사회",
+          "period": "4교시 (통합사회)",
           "entry_deadline": "14:40",
           "start_time": "15:35",
-          "end_time": "16:05",
-          "duration_min": 30,
-          "total_questions": 20,
+          "end_time": "16:15",
+          "duration_min": 40,
+          "total_questions": 25,
           "warning_min": 5,
-          "accent": "sky",
-          "sub_modes": [
-            {
-              "id": "sub1",
-              "name": "제1선택 (15:35 ~ 16:05)",
-              "start_time": "15:35",
-              "end_time": "16:05",
-              "duration_min": 30,
-              "sounds": {
-                "start": "csat2019_tamgu1_start_1530.mp3",
-                "warning": "csat2019_tamgu1_warning_1555.mp3",
-                "end": "csat2019_tamgu1_end_1600.mp3"
-              }
-            },
-            {
-              "id": "sub2",
-              "name": "제2선택 (16:07 ~ 16:37)",
-              "start_time": "16:07",
-              "end_time": "16:37",
-              "duration_min": 30,
-              "sounds": {
-                "start": "csat2019_tamgu2_start_1602.mp3",
-                "warning": "csat2019_tamgu2_warning_1627.mp3",
-                "end": "csat2019_tamgu2_end_1632.mp3"
-              }
-            }
-          ],
-          "sections": [
-            {
-              "id": "sci_basic",
-              "name": "기본 개념 문항 (1~3페이지)",
-              "q_start": 1,
-              "q_end": 14
-            },
-            {
-              "id": "sci_killer",
-              "name": "고난도/킬러 문항 (4페이지)",
-              "q_start": 15,
-              "q_end": 20
-            }
-          ],
-          "sounds": {
-            "prep": "csat2019_tamgu1_prep_1525.mp3"
-          }
-        },
-        {
-          "id": "soc",
-          "tab_name": "사회",
-          "display_name": "사회탐구",
-          "period": "4교시 (사회탐구)",
-          "entry_deadline": "14:40",
-          "start_time": "15:35",
-          "end_time": "16:05",
-          "duration_min": 30,
-          "total_questions": 20,
-          "warning_min": 5,
-          "accent": "rose",
-          "sub_modes": [
-            {
-              "id": "sub1",
-              "name": "제1선택 (15:35 ~ 16:05)",
-              "start_time": "15:35",
-              "end_time": "16:05",
-              "duration_min": 30,
-              "sounds": {
-                "start": "csat2019_tamgu1_start_1530.mp3",
-                "warning": "csat2019_tamgu1_warning_1555.mp3",
-                "end": "csat2019_tamgu1_end_1600.mp3"
-              }
-            },
-            {
-              "id": "sub2",
-              "name": "제2선택 (16:07 ~ 16:37)",
-              "start_time": "16:07",
-              "end_time": "16:37",
-              "duration_min": 30,
-              "sounds": {
-                "start": "csat2019_tamgu2_start_1602.mp3",
-                "warning": "csat2019_tamgu2_warning_1627.mp3",
-                "end": "csat2019_tamgu2_end_1632.mp3"
-              }
-            }
-          ],
           "sections": [
             {
               "id": "soc_all",
-              "name": "사회탐구 전 범위",
+              "name": "통합사회 전 범위",
               "q_start": 1,
-              "q_end": 20
+              "q_end": 25
             }
           ],
+          "accent": "rose",
           "sounds": {
-            "prep": "csat2019_tamgu1_prep_1525.mp3"
+            "prep": "csat2019_tamgu1_prep_1525.mp3",
+            "start": "csat2019_tamgu1_start_1530.mp3",
+            "warning": "csat2019_tamgu1_warning_1555.mp3",
+            "end": "csat2019_tamgu1_end_1600.mp3"
+          }
+        },
+        {
+          "id": "int_sci",
+          "tab_name": "통합과학",
+          "period": "4교시 (통합과학)",
+          "entry_deadline": "14:40",
+          "start_time": "16:30",
+          "end_time": "17:10",
+          "duration_min": 40,
+          "total_questions": 25,
+          "warning_min": 5,
+          "sections": [
+            {
+              "id": "sci_all",
+              "name": "통합과학 전 범위",
+              "q_start": 1,
+              "q_end": 25
+            }
+          ],
+          "accent": "sky",
+          "sounds": {
+            "start": "csat2019_tamgu2_start_1602.mp3",
+            "warning": "csat2019_tamgu2_warning_1627.mp3",
+            "end": "csat2019_tamgu2_end_1632.mp3"
           }
         }
-      ]
+      ],
+      "notice": "2028학년도부터 국어·수학 선택과목이 없어지고, 탐구는 통합사회·통합과학(각 25문항·40분)을 모두 봅니다. 국어·수학 파트 구분은 예시문항 기준 임시 구성이에요."
     },
     {
       "exam_id": "toeic",

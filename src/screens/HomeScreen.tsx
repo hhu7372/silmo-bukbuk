@@ -41,7 +41,9 @@ const ICONS: Record<string, ReactNode> = {
   eng: <Globe2 size={20} />,
   hist: <Landmark size={20} />,
   sci: <FlaskConical size={20} />,
+  int_sci: <FlaskConical size={20} />,
   soc: <Users size={20} />,
+  int_soc: <Users size={20} />,
 };
 
 /** 과목 id 접두어로 아이콘 선택 (새 시험을 추가해도 기본 아이콘으로 동작) */

@@ -7,7 +7,7 @@ import { msToKorean } from '../lib/time';
 import type { ExamResult } from '../types';
 import { Card, SectionTitle, cx } from './ui';
 
-/** 파트별(예: 독서·문학·화작/언매) 평균 풀이 시간 vs 이번 회차 */
+/** 파트별(예: 독서·문학·화법과 언어) 평균 풀이 시간 vs 이번 회차 */
 export function SectionCompare({ result, sections }: { result: ExamResult; sections: ExamSection[] }) {
   const { repository } = useApp();
   const [data, setData] = useState<{ rows: SectionCompareRow[]; samples: number } | null>(null);
@@ -39,7 +39,7 @@ export function SectionCompare({ result, sections }: { result: ExamResult; secti
         </div>
       ) : (
         <>
-          <p className="mb-3 text-xs text-slate-500">이전 {data.samples}회 평균과 비교했습니다. "화작 ○분컷"처럼 파트별 목표 시간을 세울 때 참고하세요.</p>
+          <p className="mb-3 text-xs text-slate-500">이전 {data.samples}회 평균과 비교했습니다. "화법 ○분컷"처럼 파트별 목표 시간을 세울 때 참고하세요.</p>
           <ul className="space-y-3">
             {data.rows.map((r) => {
               const faster = r.diffMs < 0;

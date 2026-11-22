@@ -26,10 +26,10 @@ const SESSIONS = [
   { date: '2026-03-26', name: '2026년 3월 고3 전국연합학력평가' },
   { date: '2026-04-23', name: '2026년 4월 고3 전국연합학력평가' },
   { date: '2026-05-16', name: '더프리미엄 모의고사 5월호' },
-  { date: '2026-06-04', name: '2027학년도 6월 모의평가' },
+  { date: '2026-06-04', name: '6월 모의평가' },
   { date: '2026-07-09', name: '2026년 7월 고3 전국연합학력평가' },
   { date: '2026-08-14', name: '더프리미엄 모의고사 8월호' },
-  { date: '2026-09-03', name: '2027학년도 9월 모의평가' },
+  { date: '2026-09-03', name: '9월 모의평가' },
   { date: '2026-10-21', name: '2026년 10월 고3 전국연합학력평가' },
 ];
 
@@ -53,7 +53,6 @@ const PROFILES: Record<string, Profile> = {
     weight: (q) => (q <= 17 ? (q >= 8 ? 2.0 : 1.2) : q <= 34 ? 1.0 : 0.5),
     points: (q) => (inSet([4, 8, 11, 14, 17, 22, 26, 31, 35, 40])(q) ? 3 : 2),
     exp: true,
-    electiveId: 'eonmae',
   },
   math: {
     wrongStart: 8,
@@ -61,7 +60,6 @@ const PROFILES: Record<string, Profile> = {
     weight: (q) => (q <= 10 ? 0.3 : q <= 15 ? 1.4 : q <= 19 ? 0.4 : q <= 22 ? 2.2 : q <= 27 ? 0.5 : 2.4),
     points: (q) => (inSet([1, 2, 23])(q) ? 2 : inSet([9, 10, 11, 12, 13, 14, 15, 20, 21, 22, 28, 29, 30])(q) ? 4 : 3),
     exp: true,
-    electiveId: 'calc',
   },
   eng: {
     wrongStart: 7,
@@ -77,21 +75,19 @@ const PROFILES: Record<string, Profile> = {
     points: (q) => (q % 2 === 0 ? 3 : 2),
     exp: false,
   },
-  sci: {
+  int_soc: {
     wrongStart: 6,
     wrongEnd: 2,
-    weight: (q) => (q >= 15 ? 2.4 : 0.6),
-    points: (q) => (q % 2 === 0 ? 3 : 2),
+    weight: (q) => (q >= 19 ? 1.6 : 1),
+    points: (q) => (q >= 19 ? 2.5 : q % 2 === 1 ? 2 : 1.5),
     exp: false,
-    subModeId: 'sub1',
   },
-  soc: {
-    wrongStart: 5,
+  int_sci: {
+    wrongStart: 7,
     wrongEnd: 2,
-    weight: (q) => (q >= 15 ? 1.4 : 1),
-    points: (q) => (q % 2 === 1 ? 3 : 2),
+    weight: (q) => (q >= 19 ? 2.4 : 0.7),
+    points: (q) => (q >= 19 ? 2.5 : q % 2 === 0 ? 2 : 1.5),
     exp: false,
-    subModeId: 'sub2',
   },
 };
 

@@ -18,7 +18,7 @@ describe('exams.json 검사', () => {
     kor.sounds.start = 'missing.mp3';
     const errs = validateExamData(data, sounds).join('\n');
     expect(errs).toContain('08:40 ~ 종료 09:59 는 79분인데 duration_min 은 80');
-    expect(errs).toContain('17번이 "독서 (공통)" 구간과 겹칩니다');
+    expect(errs).toContain('17번이 "독서와 작문" 구간과 겹칩니다');
     expect(errs).toContain('missing.mp3');
   });
 });
