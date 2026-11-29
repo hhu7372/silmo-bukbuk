@@ -14,11 +14,11 @@ describe('exams.json 검사', () => {
     const data = load();
     const kor = data.exams[0].subjects[0];
     kor.end_time = '09:59';
-    kor.sections[1].q_start = 17; // 독서(1~17)와 겹침
+    kor.sections[1].q_start = 10; // 화법과 언어(1~10)와 겹침
     kor.sounds.start = 'missing.mp3';
     const errs = validateExamData(data, sounds).join('\n');
     expect(errs).toContain('08:40 ~ 종료 09:59 는 79분인데 duration_min 은 80');
-    expect(errs).toContain('17번이 "독서와 작문" 구간과 겹칩니다');
+    expect(errs).toContain('10번이 "화법과 언어 (화법·문법)" 구간과 겹칩니다');
     expect(errs).toContain('missing.mp3');
   });
 });
