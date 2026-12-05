@@ -2,6 +2,7 @@ import { defineConfig, loadEnv, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { readdirSync, readFileSync } from 'node:fs';
 import { validateExamData } from './src/lib/examValidation';
+import { loadAbout, loadGuides, renderAbout, renderGuide, renderGuideIndex } from './scripts/guides';
 import { GUIDE_FAQS, GUIDE_FEATURES, GUIDE_INTRO, GUIDE_TITLE } from './src/content/siteGuide';
 
 /** 빌드 전에 src/data/exams.json 을 검사해서 잘못된 값이 있으면 배포를 멈춘다 */
@@ -50,10 +51,8 @@ function adsense(client: string | undefined): Plugin {
     name: 'adsense',
     transformIndexHtml(html) {
       if (!id) return html;
-      const tags = [
-        `<meta name="google-adsense-account" content="${id}" />`,
-        `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${id}" crossorigin="anonymous"></script>`,
-      ];
+      // 앱(도구 화면)에는 소유 확인 메타만. 광고 스크립트는 광고 단위가 실제로 뜰 때(AdSlot) 또는 가이드 글 페이지에서만 불러옴
+      const tags = [`<meta name="google-adsense-account" content="${id}" />`];
       return html.replace('</head>', `    ${tags.join('\n    ')}\n  </head>`);
     },
     generateBundle() {
@@ -75,7 +74,9 @@ function serviceWorker(): Plugin {
     generateBundle(_options, bundle) {
       const version = new Date().toISOString().replace(/\D/g, '').slice(0, 14);
       // 앱 코드(JS·CSS)는 설치할 때 미리 저장 → 처음 방문 뒤 바로 오프라인에서도 열림 (음원은 재생할 때 저장)
-      const precache = Object.keys(bundle).filter((f) => /\.(js|css)$/.test(f)).map((f) => `./${f}`);
+      const precache = Object.keys(bundle)
+        .filter((f) => /\.(js|css)$/.test(f))
+        .map((f) => `./${f}`);
       this.emitFile({
         type: 'asset',
         fileName: 'sw.js',
@@ -105,6 +106,8 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
 
   if (req.mode === 'navigate') {
+    // 가이드 글·소개·약관 같은 정적 페이지는 그대로 받음 (앱 화면으로 캐시하면 안 됨)
+    if (/^\\/(guide|about)(\\/|$)/.test(url.pathname) || (url.pathname.endsWith('.html') && !url.pathname.endsWith('/index.html'))) return;
     event.respondWith(
       fetch(req)
         .then((res) => {
@@ -162,7 +165,10 @@ function assetLinks(pkg: string | undefined, fingerprints: string | undefined): 
     name: 'asset-links',
     generateBundle() {
       if (!pkg || !fingerprints) return;
-      const list = fingerprints.split(',').map((f) => f.trim()).filter(Boolean);
+      const list = fingerprints
+        .split(',')
+        .map((f) => f.trim())
+        .filter(Boolean);
       const body = [{ relation: ['delegate_permission/common.handle_all_urls'], target: { namespace: 'android_app', package_name: pkg.trim(), sha256_cert_fingerprints: list } }];
       this.emitFile({ type: 'asset', fileName: '.well-known/assetlinks.json', source: JSON.stringify(body, null, 2) + '\n' });
     },
@@ -210,17 +216,17 @@ function seo(opts: { siteUrl?: string; google?: string; naver?: string }): Plugi
         opts.google ? `<meta name="google-site-verification" content="${esc(opts.google)}" />` : '',
         opts.naver ? `<meta name="naver-site-verification" content="${esc(opts.naver)}" />` : '',
       ].filter(Boolean);
+      const guides = loadGuides(process.cwd(), process.env.GUIDE_DRAFTS === '1');
       const body = `<div class="seo-pre" style="max-width:760px;margin:0 auto;padding:32px 16px;font-family:'Noto Sans KR',sans-serif;color:#334155;line-height:1.7">
 <h1 style="font-size:22px;color:#0f172a">${esc(GUIDE_TITLE)}</h1>
 <p>${esc(GUIDE_INTRO)}</p>
 ${GUIDE_FEATURES.map((f) => `<h2 style="font-size:17px;color:#0f172a">${esc(f.title)}</h2><p>${esc(f.body)}</p>`).join('\n')}
 <h2 style="font-size:17px;color:#0f172a">자주 묻는 질문</h2>
 ${GUIDE_FAQS.map((f) => `<h3 style="font-size:15px;color:#0f172a">${esc(f.q)}</h3>${f.a.map((p) => `<p>${esc(p)}</p>`).join('')}`).join('\n')}
+${guides.length ? `<h2 style="font-size:17px;color:#0f172a">수능·모의고사 가이드</h2><ul>${guides.map((g) => `<li><a href="./guide/${g.slug}/">${esc(g.title)}</a></li>`).join('')}</ul>` : ''}
 <p><a href="./privacy.html">개인정보 처리방침</a> · <a href="./terms.html">이용약관</a></p>
 </div>`;
-      return html
-        .replace('</head>', `    ${head.join('\n    ')}\n  </head>`)
-        .replace('<div id="root"></div>', `<div id="root">${body}</div>`);
+      return html.replace('</head>', `    ${head.join('\n    ')}\n  </head>`).replace('<div id="root"></div>', `<div id="root">${body}</div>`);
     },
     generateBundle() {
       const today = new Date().toISOString().slice(0, 10);
@@ -229,6 +235,7 @@ ${GUIDE_FAQS.map((f) => `<h3 style="font-size:15px;color:#0f172a">${esc(f.q)}</h
         { loc: `${base}/`, freq: 'weekly', pri: '1.0' },
         { loc: `${base}/privacy.html`, freq: 'yearly', pri: '0.3' },
         { loc: `${base}/terms.html`, freq: 'yearly', pri: '0.3' },
+        ...guidePages(process.cwd()).map((path) => ({ loc: `${base}/${path}`, freq: 'monthly', pri: path === 'guide/' ? '0.8' : '0.7' })),
       ];
       this.emitFile({
         type: 'asset',
@@ -237,6 +244,39 @@ ${GUIDE_FAQS.map((f) => `<h3 style="font-size:15px;color:#0f172a">${esc(f.q)}</h
           .map((u) => `  <url>\n    <loc>${u.loc}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>${u.freq}</changefreq>\n    <priority>${u.pri}</priority>\n  </url>`)
           .join('\n')}\n</urlset>\n`,
       });
+    },
+  };
+}
+
+/** 사이트에 올라가는 가이드·소개 페이지 경로 목록 (sitemap 용) */
+function guidePages(root: string): string[] {
+  const guides = loadGuides(root, process.env.GUIDE_DRAFTS === '1');
+  return [...(guides.length ? ['guide/', ...guides.map((g) => `guide/${g.slug}/`)] : []), ...(loadAbout(root, process.env.GUIDE_DRAFTS === '1') ? ['about/'] : [])];
+}
+
+/**
+ * 가이드 글(content/guides/*.md)과 소개(content/about.md)를 정적 HTML 로 만든다. → scripts/guides.ts
+ * draft: true 인 글은 빠진다. 미리보기: GUIDE_DRAFTS=1 npm run build
+ * 앱에서는 import.meta.env.VITE_HAS_GUIDES 로 링크를 보일지 정한다.
+ */
+function guidePagesPlugin(opts: { siteUrl?: string; adClient?: string; adSlot?: string; contact?: string }): Plugin {
+  const base = (opts.siteUrl || 'https://silbuk.com').replace(/\/+$/, '');
+  const drafts = process.env.GUIDE_DRAFTS === '1';
+  return {
+    name: 'guide-pages',
+    buildStart() {
+      this.addWatchFile('content');
+    },
+    generateBundle() {
+      const root = process.cwd();
+      const guides = loadGuides(root, drafts);
+      const o = { base, adClient: opts.adClient, adSlot: opts.adSlot, contact: opts.contact };
+      if (guides.length) {
+        this.emitFile({ type: 'asset', fileName: 'guide/index.html', source: renderGuideIndex(guides, o) });
+        for (const g of guides) this.emitFile({ type: 'asset', fileName: `guide/${g.slug}/index.html`, source: renderGuide(g, guides, o) });
+      }
+      const about = loadAbout(root, drafts);
+      if (about) this.emitFile({ type: 'asset', fileName: 'about/index.html', source: renderAbout(about, o) });
     },
   };
 }
@@ -307,9 +347,7 @@ function privacyPage(contact: string | undefined): Plugin {
   return {
     name: 'privacy-page',
     generateBundle() {
-      const contactLine = contact
-        ? `<p>문의: <a href="mailto:${contact}">${contact}</a></p>`
-        : '<p>문의는 사이트 운영자에게 연락해주세요.</p>';
+      const contactLine = contact ? `<p>문의: <a href="mailto:${contact}">${contact}</a></p>` : '<p>문의는 사이트 운영자에게 연락해주세요.</p>';
       this.emitFile({ type: 'asset', fileName: 'privacy.html', source: PRIVACY_HTML.replace('{{CONTACT}}', contactLine) });
     },
   };
@@ -375,6 +413,9 @@ export default defineConfig(({ mode }) => {
     base: './',
     define: {
       // 개인정보 처리방침과 문의하기에서 같은 이메일을 쓰도록 CONTACT_EMAIL 하나로 관리
+      // 공개된 가이드 글이 있을 때만 앱 화면에 '가이드' 링크를 보여줌
+      'import.meta.env.VITE_HAS_GUIDES': JSON.stringify(loadGuides(process.cwd(), process.env.GUIDE_DRAFTS === '1').length > 0 ? '1' : ''),
+      'import.meta.env.VITE_HAS_ABOUT': JSON.stringify(loadAbout(process.cwd(), process.env.GUIDE_DRAFTS === '1') ? '1' : ''),
       'import.meta.env.VITE_CONTACT_EMAIL': JSON.stringify(env.CONTACT_EMAIL || process.env.CONTACT_EMAIL || ''),
     },
     plugins: [
@@ -390,6 +431,12 @@ export default defineConfig(({ mode }) => {
         naver: env.NAVER_SITE_VERIFICATION || process.env.NAVER_SITE_VERIFICATION,
       }),
       termsPage(env.CONTACT_EMAIL || process.env.CONTACT_EMAIL),
+      guidePagesPlugin({
+        siteUrl: env.SITE_URL || process.env.SITE_URL,
+        adClient: env.VITE_ADSENSE_CLIENT || process.env.VITE_ADSENSE_CLIENT,
+        adSlot: env.VITE_ADSENSE_GUIDE_SLOT || process.env.VITE_ADSENSE_GUIDE_SLOT,
+        contact: env.CONTACT_EMAIL || process.env.CONTACT_EMAIL,
+      }),
       assetLinks(env.TWA_PACKAGE_NAME || process.env.TWA_PACKAGE_NAME, env.TWA_SHA256_FINGERPRINTS || process.env.TWA_SHA256_FINGERPRINTS),
     ],
     build: {

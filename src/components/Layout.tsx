@@ -192,6 +192,16 @@ export function Layout({
               <span>
                 © {new Date().getFullYear()} {SITE.name}
               </span>
+              {import.meta.env.VITE_HAS_GUIDES && (
+                <a href="./guide/" className="underline-offset-2 hover:text-slate-600 hover:underline">
+                  수능 가이드
+                </a>
+              )}
+              {import.meta.env.VITE_HAS_ABOUT && (
+                <a href="./about/" className="underline-offset-2 hover:text-slate-600 hover:underline">
+                  소개
+                </a>
+              )}
               <a href="./privacy.html" className="underline-offset-2 hover:text-slate-600 hover:underline">
                 개인정보 처리방침
               </a>

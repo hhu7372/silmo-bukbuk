@@ -1,4 +1,4 @@
-import { BookOpenCheck, ChevronDown } from 'lucide-react';
+import { BookOpenCheck, ChevronDown, ChevronRight, Newspaper } from 'lucide-react';
 import { GUIDE_FAQS, GUIDE_FEATURES, GUIDE_INTRO, GUIDE_TITLE } from '../content/siteGuide';
 import { HomeHeading } from './ui';
 
@@ -22,6 +22,20 @@ export function SeoGuideSection() {
           </article>
         ))}
       </div>
+
+      {import.meta.env.VITE_HAS_GUIDES && (
+        <a
+          href="./guide/"
+          className="mt-4 flex items-center gap-3 rounded-[20px] bg-white p-5 shadow-[0_1px_3px_rgba(15,23,42,0.06)] transition hover:shadow-[0_4px_12px_rgba(15,23,42,0.08)]"
+        >
+          <Newspaper size={22} className="shrink-0 text-blue-600" />
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm font-black text-slate-900">수능·모의고사 가이드</span>
+            <span className="mt-0.5 block text-xs text-slate-500">2028 수능 시간표, 타종 순서, 과목별 시간 배분 정리</span>
+          </span>
+          <ChevronRight size={18} className="shrink-0 text-slate-400" />
+        </a>
+      )}
 
       <div className="mt-10">
         <HomeHeading icon={<BookOpenCheck size={20} className="text-blue-600" />}>자주 묻는 질문</HomeHeading>
