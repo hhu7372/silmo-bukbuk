@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-11-29",
+  "updated_at": "2026-12-12",
   "categories": [
     {
       "id": "csat",
@@ -132,7 +132,7 @@
           "name": "제2외국어/한문",
           "time": "17:35 ~ 18:05",
           "duration": 30,
-          "questions": 30,
+          "questions": 20,
           "entry_deadline": "17:25까지"
         }
       ],
