@@ -270,12 +270,12 @@ function guidePagesPlugin(opts: { siteUrl?: string; adClient?: string; adSlot?: 
     generateBundle() {
       const root = process.cwd();
       const guides = loadGuides(root, drafts);
-      const o = { base, adClient: opts.adClient, adSlot: opts.adSlot, contact: opts.contact };
+      const about = loadAbout(root, drafts);
+      const o = { base, adClient: opts.adClient, adSlot: opts.adSlot, contact: opts.contact, about: Boolean(about) };
       if (guides.length) {
         this.emitFile({ type: 'asset', fileName: 'guide/index.html', source: renderGuideIndex(guides, o) });
         for (const g of guides) this.emitFile({ type: 'asset', fileName: `guide/${g.slug}/index.html`, source: renderGuide(g, guides, o) });
       }
-      const about = loadAbout(root, drafts);
       if (about) this.emitFile({ type: 'asset', fileName: 'about/index.html', source: renderAbout(about, o) });
     },
   };

@@ -140,6 +140,8 @@ interface PageOpts {
   /** 문서 위치 기준 사이트 루트 상대경로 (예: ../../) */
   up: string;
   contact?: string;
+  /** 소개 페이지가 공개됐을 때만 링크 표시 */
+  about?: boolean;
 }
 
 function page(o: PageOpts): string {
@@ -172,13 +174,13 @@ ${ads}
 <body>
 <header class="top"><div class="top-in">
 <a class="brand" href="${o.up}"><img src="${o.up}favicon.svg" alt="" width="28" height="28" />실모벅벅</a>
-<nav><a href="${o.up}guide/">가이드</a><a href="${o.up}about/">소개</a><a class="cta" href="${o.up}">타이머 열기</a></nav>
+<nav><a href="${o.up}guide/">가이드</a>${o.about ? `<a href="${o.up}about/">소개</a>` : ''}<a class="cta" href="${o.up}">타이머 열기</a></nav>
 </div></header>
 <main>
 ${o.body}
 </main>
 <footer>
-<p>© ${new Date().getFullYear()} 실모벅벅 · <a href="${o.up}">모의고사 타이머</a><a href="${o.up}guide/">가이드</a><a href="${o.up}about/">소개</a><a href="${o.up}privacy.html">개인정보 처리방침</a><a href="${o.up}terms.html">이용약관</a>${o.contact ? `<a href="mailto:${esc(o.contact)}">문의</a>` : ''}</p>
+<p>© ${new Date().getFullYear()} 실모벅벅 · <a href="${o.up}">모의고사 타이머</a><a href="${o.up}guide/">가이드</a>${o.about ? `<a href="${o.up}about/">소개</a>` : ''}<a href="${o.up}privacy.html">개인정보 처리방침</a><a href="${o.up}terms.html">이용약관</a>${o.contact ? `<a href="mailto:${esc(o.contact)}">문의</a>` : ''}</p>
 </footer>
 </body>
 </html>
@@ -197,6 +199,7 @@ export interface RenderOpts {
   adClient?: string;
   adSlot?: string;
   contact?: string;
+  about?: boolean;
 }
 
 export function renderGuide(g: Guide, all: Guide[], o: RenderOpts): string {
@@ -221,6 +224,7 @@ ${related.length ? `<section class="rel"><h2>함께 보면 좋은 글</h2><ul cl
     up: '../../',
     adClient: o.adClient,
     contact: o.contact,
+    about: o.about,
     jsonLd: [
       {
         '@context': 'https://schema.org',
@@ -252,6 +256,7 @@ export function renderGuideIndex(all: Guide[], o: RenderOpts): string {
     up: '../',
     adClient: o.adClient,
     contact: o.contact,
+    about: o.about,
   });
 }
 
@@ -262,5 +267,5 @@ export function renderAbout(a: Guide, o: RenderOpts): string {
 ${a.html}
 </article>
 <div class="box"><b>지금 바로 써 보기</b><p>회원가입 없이 무료로 쓸 수 있어요.</p><a href="../">타이머 열기 →</a></div>`;
-  return page({ base: o.base, path: 'about/', title: a.title, description: a.description, body, up: '../', contact: o.contact });
+  return page({ base: o.base, path: 'about/', title: a.title, description: a.description, body, up: '../', contact: o.contact, about: true });
 }
