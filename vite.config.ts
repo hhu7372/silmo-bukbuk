@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react';
 import { readdirSync, readFileSync } from 'node:fs';
 import { validateExamData } from './src/lib/examValidation';
 import { loadAbout, loadGuides, renderAbout, renderGuide, renderGuideIndex } from './scripts/guides';
-import { GUIDE_FAQS, GUIDE_FEATURES, GUIDE_INTRO, GUIDE_TITLE } from './src/content/siteGuide';
+import { GUIDE_AUDIENCE, GUIDE_FAQS, GUIDE_FEATURES, GUIDE_INTRO, GUIDE_STEPS, GUIDE_TITLE } from './src/content/siteGuide';
 
 /** 빌드 전에 src/data/exams.json 을 검사해서 잘못된 값이 있으면 배포를 멈춘다 */
 function examDataCheck(): Plugin {
@@ -44,14 +44,14 @@ function siteMeta(siteUrl: string | undefined): Plugin {
   };
 }
 
-/** AdSense: 게시자 ID가 있으면 광고 스크립트·소유 확인 메타·ads.txt 를 넣는다 */
+/** AdSense: 게시자 ID가 있으면 앱(index.html)에 소유 확인 메타, 그리고 ads.txt 를 넣는다 */
 function adsense(client: string | undefined): Plugin {
   const id = client?.trim();
   return {
     name: 'adsense',
     transformIndexHtml(html) {
       if (!id) return html;
-      // 앱(도구 화면)에는 소유 확인 메타만. 광고 스크립트는 광고 단위가 실제로 뜰 때(AdSlot) 또는 가이드 글 페이지에서만 불러옴
+      // 앱(타이머·시험·채점 같은 도구 화면)에는 소유 확인 메타만. 광고 스크립트는 가이드·소개 페이지(scripts/guides.ts)에서만 불러옴
       const tags = [`<meta name="google-adsense-account" content="${id}" />`];
       return html.replace('</head>', `    ${tags.join('\n    ')}\n  </head>`);
     },
@@ -220,6 +220,10 @@ function seo(opts: { siteUrl?: string; google?: string; naver?: string }): Plugi
       const body = `<div class="seo-pre" style="max-width:760px;margin:0 auto;padding:32px 16px;font-family:'Noto Sans KR',sans-serif;color:#334155;line-height:1.7">
 <h1 style="font-size:22px;color:#0f172a">${esc(GUIDE_TITLE)}</h1>
 <p>${esc(GUIDE_INTRO)}</p>
+<h2 style="font-size:17px;color:#0f172a">이런 분께 맞아요</h2>
+<ul>${GUIDE_AUDIENCE.map((a) => `<li>${esc(a)}</li>`).join('')}</ul>
+<h2 style="font-size:17px;color:#0f172a">타이머 쓰는 법</h2>
+<ol>${GUIDE_STEPS.map((f) => `<li><b>${esc(f.title)}</b>: ${esc(f.body)}</li>`).join('')}</ol>
 ${GUIDE_FEATURES.map((f) => `<h2 style="font-size:17px;color:#0f172a">${esc(f.title)}</h2><p>${esc(f.body)}</p>`).join('\n')}
 <h2 style="font-size:17px;color:#0f172a">자주 묻는 질문</h2>
 ${GUIDE_FAQS.map((f) => `<h3 style="font-size:15px;color:#0f172a">${esc(f.q)}</h3>${f.a.map((p) => `<p>${esc(p)}</p>`).join('')}`).join('\n')}
@@ -415,6 +419,10 @@ export default defineConfig(({ mode }) => {
       // 개인정보 처리방침과 문의하기에서 같은 이메일을 쓰도록 CONTACT_EMAIL 하나로 관리
       // 공개된 가이드 글이 있을 때만 앱 화면에 '가이드' 링크를 보여줌
       'import.meta.env.VITE_HAS_GUIDES': JSON.stringify(loadGuides(process.cwd(), process.env.GUIDE_DRAFTS === '1').length > 0 ? '1' : ''),
+      // 홈 화면 소개 영역에 보여줄 가이드 목록 (공개된 글만)
+      'import.meta.env.VITE_GUIDE_LIST': JSON.stringify(
+        JSON.stringify(loadGuides(process.cwd(), process.env.GUIDE_DRAFTS === '1').map((g) => ({ slug: g.slug, title: g.title }))),
+      ),
       'import.meta.env.VITE_HAS_ABOUT': JSON.stringify(loadAbout(process.cwd(), process.env.GUIDE_DRAFTS === '1') ? '1' : ''),
       'import.meta.env.VITE_CONTACT_EMAIL': JSON.stringify(env.CONTACT_EMAIL || process.env.CONTACT_EMAIL || ''),
     },

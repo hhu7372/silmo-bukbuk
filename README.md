@@ -42,7 +42,7 @@ npm run preview    # 빌드 결과 미리보기
 
 - **로그인·동기화·Pro 이용권**: Supabase(카카오·Google 로그인, RLS, 서버 함수). `VITE_SUPABASE_URL`·`VITE_SUPABASE_ANON_KEY` 가 있으면 켜지고, 없으면 로그인 버튼이 숨겨집니다. 설정 방법: `docs/로그인-구독-설정.md`, DB: `supabase/001_init.sql`
 - **베타 무료 모드**: `src/config/site.ts` 의 `betaFree: true` 동안 Pro 모드가 모두에게 무제한입니다. 정식 오픈 때 `false` 로 바꾸면 비회원 불가 / 회원 10회(서버 차감) / Pro 무제한 정책이 적용됩니다.
-- **광고(AdSense)**: 환경 변수 `VITE_ADSENSE_CLIENT`(ca-pub-…)를 넣고 빌드하면 광고 스크립트·소유 확인 메타·`ads.txt` 가 자동으로 들어갑니다. 승인 후 광고 단위 ID 를 `VITE_ADSENSE_SLOT_LEFT / RIGHT / MOBILE` 에 넣으면 자리표시자가 실제 광고로 바뀝니다.
+- **광고(AdSense)**: 환경 변수 `VITE_ADSENSE_CLIENT`(ca-pub-…)를 넣고 빌드하면 앱 화면(index.html)에는 소유 확인 메타만, 가이드·소개 페이지에는 광고 스크립트가 들어가고 `ads.txt` 가 자동으로 만들어집니다. 타이머·시험·채점 같은 앱 화면에는 광고를 넣지 않습니다. 승인 후 광고 단위 ID 를 `VITE_ADSENSE_GUIDE_SLOT` 에 넣으면 가이드 글 본문에 광고 단위가 들어갑니다.
 - **개인정보 처리방침**: 빌드 시 `privacy.html` 이 생성됩니다. 문의 이메일은 `CONTACT_EMAIL`.
 - **의견·문의 접수**: `VITE_FORM_ENDPOINT` 에 Formspree 같은 폼 접수 주소를 넣으면 사이트에서 바로 전송됩니다. 없으면 `CONTACT_EMAIL` 로 메일 앱을 여는 방식으로 대체됩니다.
 - **시험 분류**: `src/data/examConfigData.ts` 의 `EXAM_CATEGORIES`(대수능·자격증·공시)와 각 시험의 `category`, `popularity`(분류 안 정렬용 대략적 연간 응시 규모)로 홈 화면 목차가 만들어집니다.

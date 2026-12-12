@@ -18,9 +18,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AdSlot } from '../components/AdSlot';
 import { ClockDisplay } from '../components/ClockDisplay';
-import { ADS, adReady } from '../config/site';
 import { confirmAsync } from '../components/ConfirmHost';
 import { QuestionGrid, StatusLegend } from '../components/QuestionGrid';
 import { Segmented, cx } from '../components/ui';
@@ -62,7 +60,7 @@ const PHASE_BADGE: Record<Phase, { text: string; cls: string }> = {
 const FLASH_MS = 3000;
 
 export function ExamScreen({ settings, onFinish }: { settings: ExamSettings; onFinish: (r: ExamResult) => void }) {
-  const { user, showDebug, isPro } = useApp();
+  const { user, showDebug } = useApp();
   const config = getExamConfig(settings.examId);
   const subject = getSubject(settings.examId, settings.subjectId);
   if (!subject) throw new Error(`알 수 없는 과목: ${settings.subjectId}`);
@@ -340,12 +338,6 @@ export function ExamScreen({ settings, onFinish }: { settings: ExamSettings; onF
   const muted = 'text-slate-500';
   const panel = 'border-slate-200 bg-white';
 
-  // 태블릿·PC 시험 화면 광고 (휴대폰은 공간이 좁아 표시하지 않음, Pro 는 숨김)
-  const examAd =
-    !isPro && (import.meta.env.DEV || showDebug || adReady(ADS.slots.exam)) ? (
-      <AdSlot label="AdSense Exam Slot (가로 배너)" slot={ADS.slots.exam} className="hidden h-[72px] w-full shrink-0 md:flex lg:h-[90px]" />
-    ) : null;
-
   // 태블릿 이상: 시험 중 페이지가 위아래로 밀리지 않도록 스크롤 잠금
   useEffect(() => {
     const root = document.documentElement;
@@ -563,7 +555,6 @@ export function ExamScreen({ settings, onFinish }: { settings: ExamSettings; onF
       {!settings.expMode ? (
         <>
           <div className="flex flex-col items-center justify-center gap-3 rounded-3xl bg-white p-4 shadow-sm sm:p-6 md:min-h-0 md:flex-1">
-            {examAd}
             {clock}
           </div>
           <div className={cx('shrink-0 rounded-2xl border p-4 text-center text-sm', panel, muted)}>
@@ -584,8 +575,6 @@ export function ExamScreen({ settings, onFinish }: { settings: ExamSettings; onF
           }
         >
           <div className="flex flex-col items-center justify-center gap-2 rounded-3xl bg-white p-2 shadow-sm [grid-area:clock] sm:p-4 lg:min-h-0 lg:gap-3 lg:p-5">
-            {/* 광고: 시계 위쪽 = 풀이 완료 버튼(아래·반대편)과 가장 먼 자리 */}
-            {examAd}
             {clock}
           </div>
 

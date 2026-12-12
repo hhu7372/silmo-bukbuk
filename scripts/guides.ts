@@ -267,5 +267,5 @@ export function renderAbout(a: Guide, o: RenderOpts): string {
 ${a.html}
 </article>
 <div class="box"><b>지금 바로 써 보기</b><p>회원가입 없이 무료로 쓸 수 있어요.</p><a href="../">타이머 열기 →</a></div>`;
-  return page({ base: o.base, path: 'about/', title: a.title, description: a.description, body, up: '../', contact: o.contact, about: true });
+  return page({ base: o.base, path: 'about/', title: a.title, description: a.description, body, up: '../', adClient: o.adClient, contact: o.contact, about: true });
 }
